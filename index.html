@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Game Review</title>
-<meta name="description" content="Free chess game review: enter a chess.com username, pick a game, and Stockfish grades every move (brilliant, great, best, mistake, blunder…) with accuracy, game rating, eval graph and best-move arrows. Explore any other move with a live engine. Runs in your browser.">
+<meta name="description" content="Free chess game review: enter a chess.com username, pick a game, and Stockfish grades every move (brilliant, great, best, mistake, blunder…) with accuracy, game rating, eval graph, best-move arrows and an advanced panel that explains why each move got its grade. Explore any other move with a live engine. Runs in your browser.">
 <meta property="og:title" content="Chess Game Review"><meta property="og:description" content="Enter a chess.com username and review any game: move grades, accuracy, game rating, best moves and free exploration, analysed in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%2381b64c'/%3E%3Cpath d='M8 20h10v-2.2H8zm1.2-3.4h7.6c-.6-2.2-.4-4.4.9-6.3l-2.2-.7.4-2.1-2.4 1.2L11.7 6l-.9 2.6c-1.6.9-2.4 2.6-2 4.4l2.7-1.3c.2 1.9-.6 3.4-2.3 4.9z' fill='%23fff'/%3E%3C/svg%3E">
 <script type="importmap">{"imports": {"chessjs": "https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.js", "sfpkg": "https://cdn.jsdelivr.net/npm/@chessle/chess.js-extended@0.1.0/dist/index.js"}, "integrity": {"https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.js": "sha384-L0SnMpUnYUX6GNzeu549NqRJHDc9gljfSbFwmJFLZRNJiKLrLI+W9Cpw/DgHy5Vu", "https://cdn.jsdelivr.net/npm/@chessle/chess.js-extended@0.1.0/dist/index.js": "sha384-MojWRcw6vuuc+to/0uatYDHz4oiTuzgZfl3W/MFAaIB4sgPExoquVbhdNGdwWISC"}}</script>
@@ -45,6 +45,7 @@ button{cursor:pointer}
 <header class="top">
   <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#81b64c"/><path d="M8 20h10v-2.2H8zm1.2-3.4h7.6c-.6-2.2-.4-4.4.9-6.3l-2.2-.7.4-2.1-2.4 1.2L11.7 6l-.9 2.6c-1.6.9-2.4 2.6-2 4.4l2.7-1.3c.2 1.9-.6 3.4-2.3 4.9z" fill="#fff"/></svg>Game Review</div>
   <span class="chip" id="engineChip">Engine loading…</span>
+  <button class="btn" id="advBtn" aria-pressed="false" title="Advanced analysis: why each move got its grade"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM7.5 5.5h2v2.3l1.6 1.6-1.4 1.4-2.2-2.2z"/></svg><span class="t">Advanced</span></button>
   <button class="btn" id="gamesBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 4h2v2H3zm4 0h10v2H7zM3 9h2v2H3zm4 0h10v2H7zm-4 5h2v2H3zm4 0h10v2H7z"/></svg><span class="t">My games</span></button>
   <button class="btn primary" id="importBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M9 3h2v8l3-3 1.4 1.4L10 14.8 4.6 9.4 6 8l3 3zM4 15h12v2H4z"/></svg><span class="t">Import game</span></button>
   <button class="btn icon" id="flipBtn" aria-label="Flip board" title="Flip board (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 2 2 6h3v8h2V6h3zm8 16 4-4h-3V6h-2v8h-3z"/></svg></button>
@@ -97,9 +98,14 @@ button{cursor:pointer}
 .pc.bB{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 style=%22color-scheme:light only%22 width=%2245%22 height=%2245%22 viewBox=%220 0 45 45%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22 stroke=%22%23000%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.5%22%3E%3Cg fill=%22%23000%22 stroke-linecap=%22butt%22%3E%3Cpath d=%22M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z%22/%3E%3Cpath d=%22M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z%22/%3E%3Cpath d=%22M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z%22/%3E%3C/g%3E%3Cpath stroke=%22%23ececec%22 stroke-linejoin=%22miter%22 d=%22M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5%22/%3E%3C/g%3E%3C/svg%3E")}
 .pc.bN{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 style=%22color-scheme:light only%22 width=%2245%22 height=%2245%22 viewBox=%220 0 45 45%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22 stroke=%22%23000%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%221.5%22%3E%3Cpath fill=%22%23000%22 d=%22M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21%22/%3E%3Cpath fill=%22%23000%22 d=%22M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3%22/%3E%3Cpath fill=%22%23ececec%22 stroke=%22%23ececec%22 d=%22M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5%22/%3E%3Cpath fill=%22%23ececec%22 stroke=%22none%22 d=%22m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z%22/%3E%3C/g%3E%3C/svg%3E")}
 .pc.bP{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 style=%22color-scheme:light only%22 width=%2245%22 height=%2245%22 viewBox=%220 0 45 45%22%3E%3Cpath stroke=%22%23000%22 stroke-linecap=%22round%22 stroke-width=%221.5%22 d=%22M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z%22/%3E%3C/svg%3E")}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);--bs:min(calc(100vw - 2*max(2vw,12px) - 30px),640px)}.panel{width:100%;max-width:calc(var(--bs) + 30px);justify-self:center}}
+.app.withadv{grid-template-columns:minmax(270px,330px) auto minmax(320px,400px);--bs:clamp(280px,min(calc(100vh - 150px),calc(100vw - 880px)),720px)}
+.adv{background:var(--panel);border-radius:10px;max-height:calc(var(--bs) + 88px);overflow:auto;font-size:14px}
+.btn[aria-pressed=true]{background:#4c4945;box-shadow:inset 0 0 0 2px #81b64c}
+@media(max-width:1250px){.app.withadv{grid-template-columns:auto minmax(330px,420px);--bs:clamp(280px,min(calc(100vh - 150px),calc(100vw - 530px)),760px)}.app.withadv .adv{grid-column:1/-1;grid-row:2;max-height:none;max-width:1000px;width:100%;justify-self:center}}
+@media(max-width:900px){.app,.app.withadv{grid-template-columns:minmax(0,1fr);--bs:min(calc(100vw - 2*max(2vw,12px) - 30px),640px)}.app.withadv .adv{grid-column:auto;grid-row:auto;order:3;max-width:calc(var(--bs) + 30px)}.panel{width:100%;max-width:calc(var(--bs) + 30px);justify-self:center}}
 </style>
 <main class="app" id="app">
+  <aside class="adv" id="adv" hidden aria-label="Advanced analysis" aria-live="polite"></aside>
   <section class="boardcol" aria-label="Board">
     <div class="pbar" id="pTop"></div>
     <div class="bwrap">
@@ -178,6 +184,41 @@ button{cursor:pointer}
 .gi .acc{font-size:12.5px;font-weight:800;text-align:right;white-space:nowrap}
 .gi .acc span{display:block;font-weight:600;color:var(--dim);font-size:11px}
 .note{background:#2f3b24;color:#dcefc8;border-radius:8px;padding:11px 13px;margin-top:12px;font-size:14px;font-weight:600}
+.ahead{padding:12px 14px;font-weight:800;font-size:16px;background:#21201d;border-bottom:1px solid #00000033;position:sticky;top:0;z-index:1}
+.abody{padding:4px 14px 14px}
+.abody section{padding:10px 0;border-bottom:1px solid var(--line)}
+.abody section:last-child{border-bottom:0}
+.abody h3{margin:0 0 6px;font-size:13px;font-weight:800;color:#d6d5d3}
+.abody p{margin:4px 0;color:#e8e7e5;line-height:1.45}
+.amove{display:flex;gap:10px;align-items:center;padding:12px 0 6px}
+.amove svg{width:30px;height:30px;flex:none}
+.amove b{display:block;font-size:17px}
+.amove span{font-weight:800}
+.amove em{display:block;font-style:normal;font-size:12px;color:#8fc1ee}
+.wc b{color:#fff}.lossv{color:#ff8b7b;font-weight:800;white-space:nowrap}
+.scale{position:relative;height:10px;border-radius:5px;background:var(--c-best);margin:10px 0 2px;overflow:visible}
+.scale span{position:absolute;top:0;bottom:0}
+.scale span:first-child{border-radius:5px 0 0 5px}.scale span:last-child{border-radius:0 5px 5px 0}
+.scale i{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000}
+.scalel{position:relative;height:16px;font-size:10.5px;color:var(--dim)}
+.scalel span{position:absolute;transform:translateX(-50%)}.scalel span:first-child{transform:none}
+.facts{list-style:none;margin:4px 0;padding:0;display:grid;gap:5px}
+.facts li{position:relative;padding-left:16px;line-height:1.4}
+.facts li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:#8b8987}
+.facts li.good::before{background:#81b64c}.facts li.bad::before{background:#fa412d}
+.aempty{color:var(--muted)!important;font-style:italic}
+.line{font-size:13px;color:var(--muted)!important}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
+.snap{width:100%;border-collapse:collapse;font-size:13px}
+.snap th,.snap td{padding:4px 4px;text-align:left;vertical-align:top}
+.snap thead th{color:var(--dim);font-weight:700}
+.snap tbody th{color:#d6d5d3;font-weight:700;white-space:nowrap}
+.snap tr,.snap td,.snap th{background:none!important}
+.snap tr.note td{color:var(--dim);font-size:11.5px;padding-top:0}
+.up{color:#9bd06a}.dn{color:#ff8b7b}
+.km{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:#302e2b;border-radius:7px;padding:8px 9px;margin-top:6px}
+.km:hover{background:#3b3935}.km svg{width:20px;height:20px;flex:none;margin-top:1px}
+.km em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:2px}
 .err{background:#4a2420;color:#ffd7d2;border-radius:7px;padding:10px 12px;margin-top:12px;font-weight:600}
 </style>
   <aside class="panel" id="panel" aria-live="polite">
@@ -440,24 +481,46 @@ function see(grid, f, r, by) {
   for (let d = gains.length - 1; d > 0; d--) gains[d - 1] = -Math.max(-gains[d - 1], gains[d]);
   return gains.length ? Math.max(0, gains[0]) : 0;
 }
-// The most material the opponent can win right away against `color`'s pieces in this position.
-function hangingFor(fen, color) {
-  const grid = toGrid(fen); const opp = color === 'w' ? 'b' : 'w';
-  let best = {gain: 0, square: null, type: null};
-  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
-    const p = grid[r][f]; if (!p || p.color !== color || p.type === 'k') continue;
-    const gain = see(grid, f, r, opp);
-    if (gain > best.gain) best = {gain, square: sq(f, r), type: p.type};
+// Exchange evaluation with LEGAL moves only (pins, checks and king safety respected): what the side to move nets by
+// starting captures on `square`, choosing the cheapest legal capturer each time and stopping when it stops paying.
+function legalSee(fen, square, depth = 0) {
+  if (depth > 10) return 0;
+  let g; try { g = new Chess(fen); } catch (e) { return 0; }
+  let caps; try { caps = g.moves({verbose: true}).filter((m) => m.to === square && m.captured && m.captured !== 'k' && !m.flags.includes('e')); } catch (e) { return 0; }
+  if (!caps.length) return 0;
+  caps.sort((a, b) => (a.piece === 'k' ? 100 : VALUES[a.piece]) - (b.piece === 'k' ? 100 : VALUES[b.piece]));
+  const m = caps[0]; const victim = VALUES[m.captured];
+  g.move({from: m.from, to: m.to, promotion: m.promotion || 'q'});
+  return Math.max(0, victim + (m.promotion ? VALUES[m.promotion] - 1 : 0) - legalSee(g.fen(), square, depth + 1));
+}
+const flipSide = (fen) => { const x = fen.split(' '); x[1] = x[1] === 'w' ? 'b' : 'w'; x[3] = '-'; return x.join(' '); };
+// Legal captures for the side to move, each with what it nets once the exchange on that square settles.
+function legalCaptures(fen) {
+  let g; try { g = new Chess(fen); } catch (e) { return []; }
+  let moves; try { if (g.game_over()) return []; moves = g.moves({verbose: true}); } catch (e) { return []; }
+  const out = [];
+  for (const m of moves) {
+    if (!m.captured || m.captured === 'k') continue;
+    const g2 = new Chess(fen); g2.move({from: m.from, to: m.to, promotion: m.promotion || 'q'});
+    const victim = m.flags.includes('e') ? 1 : VALUES[m.captured];
+    out.push({san: m.san, from: m.from, to: m.to, square: m.flags.includes('e') ? m.to[0] + m.from[1] : m.to, type: m.captured, by: m.piece,
+      gain: victim + (m.promotion ? VALUES[m.promotion] - 1 : 0) - legalSee(g2.fen(), m.to)});
   }
+  return out;
+}
+// The most material the opponent can win right away from `color`, using legal captures.
+function hangingFor(fen, color) {
+  const turn = fen.split(' ')[1];
+  const caps = legalCaptures(turn === color ? flipSide(fen) : fen);
+  let best = {gain: 0, square: null, type: null};
+  for (const c of caps) if (c.type !== 'k' && c.gain > best.gain) best = {gain: c.gain, square: c.square, type: c.type, san: c.san};
   return best;
 }
 // Material won by a capture move itself (exchange on the target square), used to skip "obvious" captures.
 function captureGain(ply) {
   if (!ply.captured) return 0;
-  const grid = toGrid(ply.fen); const f = FILES.indexOf(ply.to[0]), r = 8 - +ply.to[1];
   const victim = ply.flags.includes('e') ? 1 : VALUES[ply.captured];
-  const after = toGrid(ply.fenAfter); const back = see(after, f, r, ply.color === 'w' ? 'b' : 'w');
-  return victim - back;
+  return victim - legalSee(ply.fenAfter, ply.to);
 }
 
 /* ---------------- classification ---------------- */
@@ -479,8 +542,7 @@ function sacrificeAfter(P) {
   for (const m of g.moves({verbose: true})) {
     if (!m.captured || m.captured === 'p' || m.captured === 'k') continue;
     const g2 = new Chess(P.fenAfter); g2.move({from: m.from, to: m.to, promotion: m.promotion || 'q'});
-    const back = see(toGrid(g2.fen()), FILES.indexOf(m.to[0]), 8 - +m.to[1], P.color);
-    const gain = VALUES[m.captured] - back + (m.promotion ? VALUES[m.promotion] - 1 : 0);
+    const gain = VALUES[m.captured] - legalSee(g2.fen(), m.to) + (m.promotion ? VALUES[m.promotion] - 1 : 0);
     if (!best || gain > best.gain) best = {gain, square: m.to, type: m.captured, by: m.piece, san: m.san};
   }
   return best;
@@ -520,39 +582,55 @@ function classifyPly(P, A, B, ctx = {}) {
   const isBest = res.isTop || res.loss < 0.0005;
   const lowElo = (ctx.elo || 1500) < 1200;
 
+  // Every special rule is evaluated and kept in res.checks, so the review can show why each did or didn't apply.
+  const ck = res.checks = {};
   // Brilliant: a sound piece sacrifice that is the best move. The sacrificed piece must really be capturable
   // (a legal capture exists) and the opponent must come out at least 2 points up once the exchange settles.
-  if (isBest || res.loss <= 0.005) {
+  {
     const sac = sacrificeAfter(P);
     const won = P.captured ? (P.flags.includes('e') ? 1 : VALUES[P.captured]) : 0;
     const net = sac ? sac.gain - won - (P.promotion ? VALUES[P.promotion] - 1 : 0) : 0;
-    const inCheckBefore = new Chess(P.fen).in_check();
     const before = hangingFor(P.fen, P.color);
-    const rescued = before.gain >= 2 && before.square === P.from;          // just moving a hanging piece away
-    const tookFree = !!P.captured && captureGain(P) >= won && won >= 3;     // grabbing an undefended piece
     const mating = best.t === 'mate' && best.v > 0 && best.v <= 6 && !(second && second.t === 'mate' && second.v > 0);
-    const notAlreadyWinning = epSecond === null ? false : epSecond <= 0.8; // not crushing without this move
-    const soundAfter = epAfter >= 0.48;
-    if (sac && net >= 2 && !inCheckBefore && !rescued && !tookFree && soundAfter && !P.mate && (notAlreadyWinning || mating)) {
-      res.cls = 'brilliant'; res.sac = sac; return res;
-    }
+    const b = ck.brilliant = {
+      best: isBest || res.loss <= 0.005, sac, net, capturable: !!sac,
+      inCheckBefore: new Chess(P.fen).in_check(),
+      rescued: before.gain >= 2 && before.square === P.from,                       // just moving a hanging piece away
+      tookFree: !!P.captured && captureGain(P) >= won && won >= 3,                   // grabbing an undefended piece
+      mating, notAlreadyWinning: epSecond === null ? false : epSecond <= 0.8, soundAfter: epAfter >= 0.48,
+    };
+    b.ok = b.best && !!sac && net >= 2 && !b.inCheckBefore && !b.rescued && !b.tookFree && b.soundAfter && !P.mate && (b.notAlreadyWinning || mating);
+    if (b.ok) { res.cls = 'brilliant'; res.sac = sac; return res; }
   }
-  // Great: the only good move, or one that swings the result. Skip plain recaptures, free material and escapes.
-  if (res.isTop && second) {
-    const gap = epBest - epSecond;
-    const prevPly = ctx.prevPly;
-    const recapture = !!(prevPly && prevPly.captured && P.captured && prevPly.to === P.to);
-    const freeMaterial = captureGain(P) >= 2;
+  // Great: critical to the outcome. chess.com names three cases: the only good move, losing -> equal, equal -> winning.
+  // Plain recaptures, grabbing free material and moving an attacked piece away don't count.
+  {
+    const prevPly = ctx.prevPly; const prev = ctx.prevRes;
+    const band = (x) => (x < (lowElo ? 0.33 : 0.35) ? 0 : x < (lowElo ? 0.62 : 0.65) ? 1 : 2); // losing / equal / winning
     const threat = hangingFor(P.fen, P.color);
-    const escape = threat.gain >= 2 && (P.from === threat.square || !!P.captured);
-    const need = lowElo ? 0.16 : 0.20;
-    if (gap >= need && epBest >= 0.4 && !recapture && !freeMaterial && !escape && !P.mate) { res.cls = 'great'; return res; }
+    const g = ck.great = {
+      top: res.isTop, gap: second ? epBest - epSecond : null, need: lowElo ? 0.16 : 0.20,
+      recapture: !!(prevPly && prevPly.captured && P.captured && prevPly.to === P.to),
+      freeMaterial: captureGain(P) >= 2, escape: threat.gain >= 2 && (P.from === threat.square || !!P.captured),
+      fromBand: prev ? band(1 - prev.epBefore) : null, toBand: band(epAfter), altBand: second ? band(epSecond) : null,
+    };
+    g.onlyMove = g.gap !== null && g.gap >= g.need && epBest >= 0.4;
+    g.turn = g.fromBand !== null && g.toBand > g.fromBand && g.altBand !== null && g.altBand < g.toBand && g.gap >= 0.08;
+    g.ok = g.top && !!second && (g.onlyMove || g.turn) && !g.recapture && !g.freeMaterial && !g.escape && !P.mate;
+    if (g.ok) { res.cls = 'great'; return res; }
   }
-  // Miss: failing to punish the opponent's error.
-  const prev = ctx.prevRes;
-  const oppErred = prev && ['mistake', 'blunder', 'miss'].includes(prev.cls);
-  if (res.loss >= LIMITS.inaccuracy && res.loss < LIMITS.mistake && oppErred) { res.cls = 'miss'; return res; }
-  if (res.loss >= LIMITS.inaccuracy && res.loss < LIMITS.mistake && best.t === 'mate' && best.v > 0 && !(after.t === 'mate' && after.v > 0)) { res.cls = 'miss'; return res; }
+  // Miss: failing to punish the opponent's error (blunders stay blunders).
+  {
+    const prev = ctx.prevRes;
+    const m = ck.miss = {
+      oppErred: !!(prev && ['mistake', 'blunder', 'miss'].includes(prev.cls)), oppCls: prev ? prev.cls : null,
+      missedMate: best.t === 'mate' && best.v > 0 && !(after.t === 'mate' && after.v > 0),
+      missedWin: epBest >= 0.75 && epAfter < 0.6,
+    };
+    const band = res.loss >= LIMITS.inaccuracy && res.loss < LIMITS.mistake;
+    m.ok = (band && (m.oppErred || m.missedMate)) || (m.oppErred && m.missedWin && res.loss >= LIMITS.good && res.loss < LIMITS.mistake);
+    if (m.ok) { res.cls = 'miss'; return res; }
+  }
   if (isBest) res.cls = 'best';
   else if (res.loss < LIMITS.excellent) res.cls = 'excellent';
   else if (res.loss < LIMITS.good) res.cls = 'good';
@@ -689,6 +767,321 @@ function explainMove(P, c) {
   return {title, text: lines.join(' ')};
 }
 
+/* ---------------- move insight: the chess reasons behind a grade ----------------
+   Every statement below comes from something measured on the board (attacked squares, legal captures and the
+   exchanges that follow, pawn files, king squares) or from the engine's own line. Nothing is guessed. */
+const SIDE = {w: 'White', b: 'Black'};
+const opp = (c) => (c === 'w' ? 'b' : 'w');
+const DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]], ORTH = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const KN = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+const KG = [[1, 1], [1, 0], [1, -1], [0, 1], [0, -1], [-1, 1], [-1, 0], [-1, -1]];
+const sqOf = (f, r) => FILES[f] + (8 - r);
+const fr = (sq) => [FILES.indexOf(sq[0]), 8 - +sq[1]];
+const pname = (t) => PIECE_NAMES[t];
+function attackSquares(grid, f, r) {
+  const p = grid[r][f]; if (!p) return [];
+  const out = []; const add = (a, b) => { if (a >= 0 && a < 8 && b >= 0 && b < 8) out.push([a, b]); };
+  if (p.type === 'p') { const d = p.color === 'w' ? -1 : 1; add(f - 1, r + d); add(f + 1, r + d); return out; }
+  if (p.type === 'n') { for (const [a, b] of KN) add(f + a, r + b); return out; }
+  if (p.type === 'k') { for (const [a, b] of KG) add(f + a, r + b); return out; }
+  const dirs = p.type === 'b' ? DIAG : p.type === 'r' ? ORTH : DIAG.concat(ORTH);
+  for (const [a, b] of dirs) { let x = f + a, y = r + b; while (x >= 0 && x < 8 && y >= 0 && y < 8) { out.push([x, y]); if (grid[y][x]) break; x += a; y += b; } }
+  return out;
+}
+// Squares a piece reaches: attacked squares not occupied by its own side.
+function mobility(grid, f, r) { const p = grid[r][f]; return attackSquares(grid, f, r).filter(([a, b]) => !grid[b][a] || grid[b][a].color !== p.color).length; }
+function piecesOf(grid, color) { const out = []; for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const p = grid[r][f]; if (p && p.color === color) out.push({f, r, type: p.type, sq: sqOf(f, r)}); } return out; }
+function material(grid, color) { return piecesOf(grid, color).reduce((a, p) => a + (VALUES[p.type] || 0), 0); }
+function activity(grid, color) { return piecesOf(grid, color).filter((p) => 'nbrq'.includes(p.type)).reduce((a, p) => a + mobility(grid, p.f, p.r), 0); }
+function kingSq(grid, color) { const k = piecesOf(grid, color).find((p) => p.type === 'k'); return k || null; }
+// Opponent attacks on the squares around a king (a rough "king danger" count).
+function kingPressure(grid, color) {
+  const k = kingSq(grid, color); if (!k) return 0; let n = 0;
+  for (const [a, b] of KG.concat([[0, 0]])) { const x = k.f + a, y = k.r + b; if (x < 0 || x > 7 || y < 0 || y > 7) continue; n += attackers(grid, x, y, opp(color)).length; }
+  return n;
+}
+function pawnInfo(grid, color) {
+  const mine = Array.from({length: 8}, () => []), theirs = Array.from({length: 8}, () => []);
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const p = grid[r][f]; if (p && p.type === 'p') (p.color === color ? mine : theirs)[f].push(8 - r); }
+  const doubled = new Set(), isolated = new Set(), passed = new Set();
+  mine.forEach((ranks, f) => {
+    if (ranks.length > 1) doubled.add(FILES[f]);
+    const lonely = (f === 0 || !mine[f - 1].length) && (f === 7 || !mine[f + 1].length);
+    for (const rk of ranks) {
+      if (lonely) isolated.add(FILES[f] + rk);
+      let free = true;
+      for (let x = Math.max(0, f - 1); x <= Math.min(7, f + 1); x++) for (const e of theirs[x]) if (color === 'w' ? e > rk : e < rk) free = false;
+      if (free) passed.add(FILES[f] + rk);
+    }
+  });
+  return {doubled, isolated, passed};
+}
+const flipTurn = flipSide;
+const captureThreats = (fen) => legalCaptures(fen);
+function bestThreatOn(threats) { const m = {}; for (const t of threats) if (t.gain > 0 && (!m[t.square] || t.gain > m[t.square].gain)) m[t.square] = t; return m; }
+function pinsBy(grid, color) {
+  const out = [];
+  for (const p of piecesOf(grid, color)) {
+    if (!'brq'.includes(p.type)) continue;
+    const dirs = p.type === 'b' ? DIAG : p.type === 'r' ? ORTH : DIAG.concat(ORTH);
+    for (const [a, b] of dirs) {
+      let x = p.f + a, y = p.r + b, first = null;
+      while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+        const q = grid[y][x];
+        if (q) {
+          if (q.color === color) break;
+          if (!first) { if (q.type === 'k') break; first = {sq: sqOf(x, y), type: q.type}; }
+          else { if (q.type === 'k' || VALUES[q.type] > VALUES[first.type]) out.push({by: p.sq, byType: p.type, pinned: first.sq, pinnedType: first.type, to: q.type, toSq: sqOf(x, y)}); break; }
+        }
+        x += a; y += b;
+      }
+    }
+  }
+  return out;
+}
+function mateThreat(fenAfter) {
+  let g; try { g = new Chess(flipTurn(fenAfter)); } catch (e) { return null; }
+  if (new Chess(fenAfter).in_check()) return null;
+  try { for (const m of g.moves({verbose: true})) { if (m.captured === 'k') continue; const g2 = new Chess(flipTurn(fenAfter)); g2.move(m); if (g2.in_checkmate()) return m.san; } } catch (e) {}
+  return null;
+}
+const HOME = {n: ['b1', 'g1', 'b8', 'g8'], b: ['c1', 'f1', 'c8', 'f8']};
+function undevelopedMinors(grid, color) {
+  const rank = color === 'w' ? '1' : '8';
+  return piecesOf(grid, color).filter((p) => (p.type === 'n' && ['b', 'g'].includes(p.sq[0]) || p.type === 'b' && ['c', 'f'].includes(p.sq[0])) && p.sq[1] === rank).length;
+}
+const CENTER = [[3, 4], [4, 4], [3, 3], [4, 3]]; // d4 e4 d5 e5
+function centerControl(grid, color) { return CENTER.reduce((a, [f, r]) => a + attackers(grid, f, r, color).length, 0); }
+
+/**
+ * What a move does, as chess facts. Returns [{t: text, tone: 'good'|'bad'|'info', kind}], most important first.
+ * P: a ply from buildGame/makePly. ctx: {ply (0-based index in the game, for opening-phase rules), sac}
+ */
+function moveFacts(P, ctx = {}) {
+  const c = P.color, o = opp(c), facts = [];
+  const add = (t, tone, kind, w) => facts.push({t, tone, kind, w: w || 0});
+  const G0 = toGrid(P.fen), G1 = toGrid(P.fenAfter);
+  const [tf, tr] = fr(P.to), [ff, frr] = fr(P.from);
+  const piece = P.promotion || P.piece;
+  const opening = (ctx.ply ?? 99) < 24;
+  const theirNow = bestThreatOn(captureThreats(P.fenAfter));
+  const theirBefore = bestThreatOn(captureThreats(flipTurn(P.fen)));
+  const exposed = !!theirNow[P.to] && !ctx.sac;                 // the moved piece can be taken at a profit
+  const settled = !exposed || (P.captured && theirNow[P.to].gain <= (P.flags.includes('e') ? 1 : VALUES[P.captured]));
+  // Mate / check / castling / promotion
+  if (P.mate) { add('Checkmate.', 'good', 'mate', 100); return facts; }
+  if (P.flags.includes('k') || P.flags.includes('q')) {
+    const side = P.flags.includes('k') ? 'kingside' : 'queenside';
+    add('Castles ' + side + ': the king gets out of the center and the rook joins the game.', 'good', 'castle', 30);
+  }
+  if (P.promotion) add('Promotes the pawn to a ' + pname(P.promotion) + '.', 'good', 'promo', 60);
+  // Captures and trades
+  if (P.captured) {
+    const won = P.flags.includes('e') ? 1 : VALUES[P.captured];
+    const back = legalSee(P.fenAfter, P.to);
+    const net = won - back;
+    if (ctx.sac) add('Gives up material on purpose: ' + ctx.sac.san + ' wins your ' + pname(ctx.sac.type) + ', but the engine shows that taking doesn’t work for ' + SIDE[o] + '.', 'good', 'sac', 70);
+    const recap = ctx.prevPly && ctx.prevPly.captured && ctx.prevPly.to === P.to;
+    if (recap && back === 0) add('Recaptures on ' + P.to + ', winning back the material.', 'info', 'recapture', 30);
+    else if (back === 0) add('Wins the ' + pname(P.captured) + ' on ' + P.to + (won >= 3 ? ' for free.' : '.'), 'good', 'capture', 40 + won);
+    else if (net > 0) add('Comes out ' + net + ' point' + (net > 1 ? 's' : '') + ' ahead in the exchange on ' + P.to + '.', 'good', 'capture', 35);
+    else if (net === 0) add('Trades on ' + P.to + ' (an even exchange of ' + pname(P.captured) + (P.piece !== P.captured ? ' for ' + pname(P.piece) : 's') + ').', 'info', 'trade', 20);
+    else if (!ctx.sac && !ctx.goodMove) add('Captures the ' + pname(P.captured) + ', but loses more back on ' + P.to + ' (' + net + ' overall).', 'bad', 'capture', 45);
+    if (P.captured === 'q' && P.piece === 'q') add('Trades queens, which takes most attacking chances off the board.', 'info', 'qtrade', 15);
+    const bishops = (G, col) => piecesOf(G, col).filter((q) => q.type === 'b').length;
+    if (P.piece === 'b' && P.captured === 'n' && back >= 3 && bishops(G0, c) === 2 && bishops(G0, o) >= 1) add('Gives up the bishop pair: after the recapture you have one bishop left against two.', 'bad', 'bishoppair', 26);
+    if (P.piece === 'n' && P.captured === 'b' && bishops(G0, o) === 2) add('Takes away the opponent’s bishop pair.', 'good', 'bishoppair', 18);
+  } else if (ctx.sac) add('Offers a sacrifice: ' + ctx.sac.san + ' would win your ' + pname(ctx.sac.type) + ', but taking it doesn’t work for ' + SIDE[o] + '.', 'good', 'sac', 70);
+  if (P.check) {
+    const direct = attackSquares(G1, tf, tr).some(([a, b]) => G1[b][a] && G1[b][a].type === 'k' && G1[b][a].color === o);
+    add(direct ? 'Gives check.' : 'Discovered check: moving this piece opens a line to the king.', 'info', 'check', direct ? 25 : 45);
+  }
+  // Opening principles
+  if (opening) {
+    const home = (P.piece === 'n' && HOME.n.includes(P.from)) || (P.piece === 'b' && HOME.b.includes(P.from));
+    if (home) add('Develops the ' + pname(P.piece) + ' toward the center.', 'good', 'develop', 25);
+    const und = undevelopedMinors(G0, c);
+    const moved = ctx.prevSame;
+    if (!home && 'nbq'.includes(P.piece) && moved && !P.captured && und >= 2 && !ctx.wasThreatened)
+      add('Moves the same piece again while ' + und + ' minor pieces are still at home.', 'bad', 'tempo', 30);
+    if (P.piece === 'q' && (ctx.ply ?? 99) < 14 && und >= 3 && !P.captured) add('Brings the queen out early; it can get chased around while your other pieces stay home.', 'bad', 'earlyq', 20);
+    if (P.piece === 'p' && ['d', 'e'].includes(P.to[0]) && ['4', '5'].includes(P.to[1])) add('Claims space in the center with the ' + P.to[0] + '-pawn.', 'good', 'center', 20);
+  }
+  // Castling rights given up
+  const rights = (fen, col) => { const x = fen.split(' ')[2]; return col === 'w' ? /[KQ]/.test(x) : /[kq]/.test(x); };
+  if (P.piece === 'k' && !P.flags.includes('k') && !P.flags.includes('q') && rights(P.fen, c) && !rights(P.fenAfter, c)) add('Moves the king and gives up the right to castle.', 'bad', 'castle-lost', 35);
+  else if (P.piece === 'r' && rights(P.fen, c) && P.fen.split(' ')[2] !== P.fenAfter.split(' ')[2] && opening) add('Moves a rook before castling, giving up castling on that side.', 'bad', 'castle-lost', 15);
+  // Center control change
+  const cc0 = centerControl(G0, c), cc1 = centerControl(G1, c);
+  if (cc1 - cc0 >= 2 && !exposed) add('Adds control of the center (attacks on d4/e4/d5/e5 go from ' + cc0 + ' to ' + cc1 + ').', 'good', 'center', 12);
+  // Activity of the moved piece (skipped when the piece is simply about to be taken)
+  if ('nbrq'.includes(piece) && !exposed && !(ctx.sac && ctx.sac.square === P.to)) {
+    const m0 = P.promotion ? 0 : mobility(G0, ff, frr), m1 = mobility(G1, tf, tr);
+    if (m1 - m0 >= 3) add('The ' + pname(piece) + ' gets more active: it reaches ' + m1 + ' squares (was ' + m0 + ').', 'good', 'activity', 18);
+    else if (m0 - m1 >= 3) add('The ' + pname(piece) + ' gets less active: it reaches ' + m1 + ' squares (was ' + m0 + ').', 'bad', 'activity', 14);
+    if (piece === 'b') {
+      const diag = (tf === 7 - tr) ? 'a1–h8' : (tf === tr) ? 'a8–h1' : null;
+      if (diag) { let n = 0; for (const [a, b] of attackSquares(G1, tf, tr)) if ((diag === 'a1–h8' ? a === 7 - b : a === b)) n++; if (n >= 5) add('Puts the bishop on the long ' + diag + ' diagonal (' + n + ' squares).', 'good', 'diag', 16); }
+    }
+    if (piece === 'r' || piece === 'q') {
+      const file = tf; let own = 0, theirs = 0; for (let y = 0; y < 8; y++) { const q = G1[y][file]; if (q && q.type === 'p') (q.color === c ? own++ : theirs++); }
+      const was = ff === file && !P.promotion;
+      if (!was && piece === 'r') { if (!own && !theirs) add('Puts the rook on the open ' + P.to[0] + '-file.', 'good', 'file', 18); else if (!own) add('Puts the rook on the half-open ' + P.to[0] + '-file, pressing the pawn there.', 'good', 'file', 12); }
+      const seventh = c === 'w' ? '7' : '2';
+      if (piece === 'r' && P.to[1] === seventh && P.from[1] !== seventh) add('Rook on the 7th rank, attacking pawns from behind.', 'good', 'seventh', 16);
+    }
+    if (piece === 'n') {
+      const rel = c === 'w' ? +P.to[1] : 9 - +P.to[1];
+      const supported = attackers(G1, tf, tr, c).some((a) => a.type === 'p');
+      let safe = true; for (let x = Math.max(0, tf - 1); x <= Math.min(7, tf + 1); x++) { if (x === tf) continue; for (let y = 0; y < 8; y++) { const q = G1[y][x]; if (q && q.type === 'p' && q.color === o && (c === 'w' ? 8 - y > +P.to[1] : 8 - y < +P.to[1])) safe = false; } }
+      if (rel >= 4 && rel <= 6 && supported && safe) add('Plants the knight on an outpost on ' + P.to + ': a pawn supports it and no enemy pawn can kick it.', 'good', 'outpost', 22);
+      if ((P.to[0] === 'a' || P.to[0] === 'h') && !P.captured) add('A knight on the edge reaches fewer squares.', 'bad', 'rim', 10);
+    }
+  }
+  // Lines opened or closed for the other pieces
+  for (const q of piecesOf(G0, c)) {
+    if (!'brq'.includes(q.type) || q.sq === P.from) continue;
+    const g1p = G1[q.r][q.f]; if (!g1p || g1p.type !== q.type || g1p.color !== c) continue;
+    const d = mobility(G1, q.f, q.r) - mobility(G0, q.f, q.r);
+    if (d >= 2) add('Opens a line for the ' + pname(q.type) + ' on ' + q.sq + ' (+' + d + ' squares).', 'good', 'open', 10 + d);
+    else if (d <= -3) add('Blocks your own ' + pname(q.type) + ' on ' + q.sq + ' (' + d + ' squares).', 'bad', 'block', 8 - d);
+  }
+  // Threats, forks, pins, mate threats (only real ones: a piece that is about to be taken threatens nothing)
+  const before = bestThreatOn(captureThreats(P.fen));
+  const now = bestThreatOn(captureThreats(flipTurn(P.fenAfter)));
+  const fresh = Object.values(now).filter((t) => !before[t.square] || before[t.square].gain < t.gain);
+  const byMoved = exposed ? [] : fresh.filter((t) => t.from === P.to);
+  const between = (a, b, x) => { const [af, ar] = fr(a), [bf, br] = fr(b), [xf, xr] = fr(x); const df = Math.sign(bf - af), dr = Math.sign(br - ar);
+    if (!((af === bf) || (ar === br) || Math.abs(bf - af) === Math.abs(br - ar))) return false;
+    for (let f = af + df, r = ar + dr; f !== bf || r !== br; f += df, r += dr) if (f === xf && r === xr) return true; return false; };
+  const discovered = fresh.filter((t) => t.from !== P.to && 'brq'.includes(t.by) && between(t.from, t.square, P.from));
+  const supported = fresh.filter((t) => t.from !== P.to && !discovered.includes(t));
+  const mt = mateThreat(P.fenAfter);
+  if (!new Chess(P.fenAfter).in_check()) {
+    const targets = byMoved.filter((t) => t.gain >= 1 && t.type !== 'p');
+    const pawnGrab = byMoved.filter((t) => t.gain >= 1 && t.type === 'p');
+    if (targets.length >= 2 && !P.mate) add('Forks the ' + targets.slice(0, 2).map((t) => pname(t.type) + ' on ' + t.square).join(' and the ') + '.', 'good', 'fork', 55);
+    else if (!targets.length && pawnGrab.length && !(mt && pawnGrab[0].san.replace(/[+#]/g, '') === mt.replace(/[+#]/g, ''))) add('Threatens ' + pawnGrab[0].san + ', winning a pawn.', 'good', 'threat', 20);
+    if (targets.length === 1 && !(mt && targets[0].san.replace(/[+#]/g, '') === mt.replace(/[+#]/g, ''))) add('Threatens ' + targets[0].san + ', winning ' + (targets[0].gain >= 3 ? 'the ' + pname(targets[0].type) : targets[0].gain === 1 ? 'a pawn' : 'material') + '.', 'good', 'threat', 30 + targets[0].gain);
+    for (const t of discovered.slice(0, 1)) add('Discovered attack: moving off ' + P.from + ' opens the ' + pname(t.by) + '’s line, and ' + t.san + ' now wins ' + (t.gain >= 3 ? 'the ' + pname(t.type) : 'material') + '.', 'good', 'discovered', 45);
+    if (!mt) for (const t of supported.filter((x) => x.gain >= 2).slice(0, 1)) add('Sets up ' + t.san + ', which now wins ' + (t.gain >= 3 ? 'the ' + pname(t.type) : 'material') + '.', 'good', 'threat', 25);
+  } else {
+    const extra = byMoved.filter((t) => t.gain >= 2);
+    if (extra.length) add('Check with a second target: the ' + pname(extra[0].type) + ' on ' + extra[0].square + ' is hit too.', 'good', 'fork', 55);
+  }
+  const pins0 = new Set(pinsBy(G0, c).map((p) => p.pinned + p.toSq));
+  const pins1 = pinsBy(G1, c).filter((p) => !pins0.has(p.pinned + p.toSq) && (p.pinnedType !== 'p' || p.to === 'k') && !(exposed && p.by === P.to));
+  for (const p of pins1.slice(0, 1)) add('Pins the ' + pname(p.pinnedType) + ' on ' + p.pinned + ' to the ' + pname(p.to) + (p.to === 'k' ? ': it can’t legally move.' : '.'), 'good', 'pin', 30);
+  if (mt) add('Threatens mate with ' + mt + '.', 'good', 'matethreat', 60);
+  // Safety of your own pieces
+  const saved = Object.values(theirBefore).filter((t) => t.gain >= 2 && !theirNow[t.square] && !(theirNow[P.to] && t.square === P.from) && !(P.captured && t.from === P.to));
+  for (const t of saved.slice(0, 1)) add('Saves the ' + pname(t.type) + (t.square === P.from ? ' by moving it out of attack.' : ' on ' + t.square + ', which was under attack.'), 'good', 'save', 28);
+  const myPins0 = pinsBy(G0, c).filter((p) => p.to === 'k'), myPins1 = new Set(pinsBy(G1, c).filter((p) => p.to === 'k').map((p) => p.pinned));
+  for (const t of Object.values(theirNow).filter((x) => x.gain >= 1).sort((a, b) => b.gain - a.gain).slice(0, 2)) {
+    if (ctx.sac && t.square === ctx.sac.square) continue;
+    if (t.square === P.to && P.captured && settled) continue;            // the recapture of an even trade
+    const amount = t.gain >= 3 && t.gain >= VALUES[t.type] ? 'the ' + pname(t.type) : t.gain === 1 ? 'a pawn' : t.gain + ' points of material';
+    const unpinned = myPins0.find((p) => p.pinned === t.from && !myPins1.has(t.from));
+    if (unpinned) add(P.san + ' breaks the pin on ' + t.from + ', so ' + t.san + ' becomes legal and wins ' + amount + '.', 'bad', 'hanging', 58 + t.gain);
+    else if (t.square === P.to && ctx.goodMove) add('Offers the ' + pname(t.type) + ' on ' + t.square + ' (' + t.san + ' wins ' + amount + '), but the engine still rates the move highly: the follow-up makes up for it.', 'info', 'offer', 50);
+    else if (t.square === P.to) add('Puts the ' + pname(t.type) + ' on ' + t.square + ' where it can be taken: ' + t.san + ' wins ' + amount + '.', 'bad', 'hanging', 50 + t.gain);
+    else if (theirBefore[t.square] && theirBefore[t.square].gain >= t.gain) add('Leaves the ' + pname(t.type) + ' on ' + t.square + ' hanging: ' + t.san + ' wins ' + amount + '.', 'bad', 'hanging', 50 + t.gain);
+    else add('Exposes the ' + pname(t.type) + ' on ' + t.square + ': ' + t.san + ' now wins ' + amount + '.', 'bad', 'hanging', 52 + t.gain);
+  }
+  // King safety
+  const myK = kingSq(G0, c);
+  if (P.piece === 'p' && myK && P.from[1] === (c === 'w' ? '2' : '7')) {
+    const kf = myK.sq[0]; const castled = ['g', 'h', 'b', 'c', 'a'].includes(kf) && myK.sq[1] === (c === 'w' ? '1' : '8');
+    const near = Math.abs(FILES.indexOf(P.from[0]) - FILES.indexOf(kf)) <= 1;
+    if (castled && near) add('Pushes a pawn in front of your castled king, loosening its shelter.', 'bad', 'shield', 18);
+  }
+  const kp0 = kingPressure(G0, o), kp1 = kingPressure(G1, o);
+  if (kp1 - kp0 >= 2 && !P.check && !exposed) add('Adds pressure around the ' + SIDE[o] + ' king (' + kp1 + ' attacks on its squares, was ' + kp0 + ').', 'good', 'kingattack', 14);
+  const mk0 = kingPressure(G0, c), mk1 = kingPressure(G1, c);
+  if (mk1 - mk0 >= 2) add('Lets more enemy pieces bear on your king’s squares (' + mk1 + ', was ' + mk0 + ').', 'bad', 'kingrisk', 16);
+  // Pawn structure
+  const s0 = pawnInfo(G0, c), s1 = pawnInfo(G1, c), t0 = pawnInfo(G0, o), t1 = pawnInfo(G1, o);
+  if (P.piece === 'p' && s1.passed.has(P.to) && !s0.passed.has(P.from)) add('Creates a passed pawn on ' + P.to + ': no enemy pawn can stop it.', 'good', 'passed', 24);
+  else if (P.piece === 'p' && s1.passed.has(P.to)) add('Pushes the passed pawn closer to promotion.', 'good', 'passed', 14);
+  for (const f of s1.doubled) if (!s0.doubled.has(f)) add('Leaves you with doubled pawns on the ' + f + '-file.', 'bad', 'doubled', 10);
+  for (const f of t1.doubled) if (!t0.doubled.has(f)) add('Gives ' + SIDE[o] + ' doubled pawns on the ' + f + '-file.', 'good', 'doubled', 10);
+  const newIso = [...s1.isolated].filter((q) => !s0.isolated.has(q) && !(P.piece === 'p' && q === P.to && s0.isolated.has(P.from)));
+  if (newIso.length) add('Leaves an isolated pawn on ' + newIso[0] + ' (no friendly pawns beside it).', 'bad', 'isolated', 8);
+  return facts.sort((a, b) => b.w - a.w);
+}
+
+// Material balance (mover's view) along an engine line, at the first quiet point within `max` plies.
+function materialAlong(fen, pv, color, max = 6) {
+  const g = new Chess(fen); const bal = () => { const G = toGrid(g.fen()); return material(G, color) - material(G, opp(color)); };
+  let last = bal(); const steps = [];
+  for (let i = 0; i < Math.min(max, (pv || []).length); i++) {
+    const u = pv[i]; const m = g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'}); if (!m) break;
+    steps.push({san: m.san, captured: m.captured, color: m.color, bal: bal()});
+  }
+  for (let i = steps.length - 1; i >= 0; i--) { const nxt = steps[i + 1]; if (!nxt || !nxt.captured) { last = steps[i].bal; return {bal: last, steps: steps.slice(0, i + 1)}; } }
+  return {bal: last, steps};
+}
+function lineText(fen, pv, n = 6) {
+  const g = new Chess(fen); const parts = []; let num = +fen.split(' ')[5]; let turn = fen.split(' ')[1];
+  for (const u of (pv || []).slice(0, n)) {
+    const m = g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'}); if (!m) break;
+    if (turn === 'w') parts.push(num + '. ' + m.san); else parts.push((parts.length ? '' : num + '… ') + m.san);
+    if (turn === 'b') num++; turn = turn === 'w' ? 'b' : 'w';
+  }
+  return parts.join(' ');
+}
+
+/**
+ * Full insight for one graded move: grade reasoning, what it does, what it allows, the better move, and a snapshot.
+ * A, B: analysis entries before/after. res: classifyPly result. ctx: {ply, elo, prevPly}
+ */
+function moveInsight(P, A, B, res, ctx = {}) {
+  const c = P.color, o = opp(c);
+  const out = {};
+  const G0 = toGrid(P.fen), G1 = toGrid(P.fenAfter);
+  const prevSame = ctx.prevOwn && ctx.prevOwn.to === P.from;
+  const wasThreatened = !!bestThreatOn(captureThreats(flipTurn(P.fen)))[P.from];
+  out.does = moveFacts(P, {ply: ctx.ply, sac: res.cls === 'brilliant' ? res.sac : null, prevSame, wasThreatened, prevPly: ctx.prevPly, goodMove: ['best', 'great', 'brilliant'].includes(res.cls)});
+  // What it allows: the opponent's best reply and where the engine line leads
+  const L = B && B.lines && B.lines[0];
+  out.allows = [];
+  if (L) {
+    out.reply = pvToSan(P.fenAfter, L.pv, 1)[0];
+    out.line = lineText(P.fenAfter, L.pv, 6);
+    const g = new Chess(P.fenAfter); const m = g.move({from: L.pv[0].slice(0, 2), to: L.pv[0].slice(2, 4), promotion: L.pv[0][4] || 'q'});
+    if (m) {
+      const R = {fen: P.fenAfter, fenAfter: g.fen(), san: m.san, color: m.color, from: m.from, to: m.to, piece: m.piece, captured: m.captured || null, promotion: m.promotion || null, flags: m.flags, uci: L.pv[0], nLegal: 2, check: /[+#]$/.test(m.san), mate: /#$/.test(m.san)};
+      out.replyFacts = moveFacts(R, {ply: (ctx.ply ?? 99) + 1, prevPly: P}).filter((f) => ['mate', 'capture', 'recapture', 'fork', 'threat', 'discovered', 'pin', 'matethreat', 'check', 'sac'].includes(f.kind)).slice(0, 2);
+    }
+    if (L.t === 'mate' && L.v > 0) out.allows.push({t: SIDE[o] + ' has a forced mate in ' + L.v + '.', tone: 'bad'});
+    const played = materialAlong(P.fenAfter, L.pv, c);
+    const start = material(G0, c) - material(G0, o);
+    const bestL = A && A.lines && A.lines[0];
+    const bestM = bestL ? materialAlong(P.fen, bestL.pv, c, 7) : null;
+    out.matPlayed = played.bal - start; out.matBest = bestM ? bestM.bal - start : null;
+    if (bestM && bestM.bal - played.bal >= 2 && !res.isTop) out.allows.push({t: 'In the engine’s best line you end up ' + (bestM.bal - played.bal) + ' points of material worse off than after ' + res.bestSan + '.', tone: 'bad'});
+  }
+  // The better move
+  if (res.bestUci && !res.isTop && !['book', 'forced'].includes(res.cls)) {
+    const g = new Chess(P.fen); const m = g.move({from: res.bestUci.slice(0, 2), to: res.bestUci.slice(2, 4), promotion: res.bestUci[4] || 'q'});
+    if (m) {
+      const BP = {fen: P.fen, fenAfter: g.fen(), san: m.san, color: m.color, from: m.from, to: m.to, piece: m.piece, captured: m.captured || null, promotion: m.promotion || null, flags: m.flags, uci: res.bestUci, nLegal: 2, check: /[+#]$/.test(m.san), mate: /#$/.test(m.san)};
+      out.better = {san: m.san, facts: moveFacts(BP, {ply: ctx.ply, prevPly: ctx.prevPly}).filter((f) => f.tone !== 'bad').slice(0, 4), line: A && A.lines && A.lines[0] ? lineText(P.fen, A.lines[0].pv, 6) : ''};
+    }
+  }
+  // Position snapshot after the move
+  const pi = (col) => pawnInfo(G1, col);
+  out.snapshot = {
+    material: {w: material(G1, 'w'), b: material(G1, 'b')},
+    activity: {w: activity(G1, 'w'), b: activity(G1, 'b')},
+    activityBefore: {w: activity(G0, 'w'), b: activity(G0, 'b')},
+    kingPressure: {w: kingPressure(G1, 'w'), b: kingPressure(G1, 'b')},
+    center: {w: centerControl(G1, 'w'), b: centerControl(G1, 'b')},
+    pawns: {w: pi('w'), b: pi('b')},
+  };
+  return out;
+}
+
 init(ChessLib);
 {
 const SAMPLE_PGN = "[Event \"Paris Opera\"]\n[Site \"Paris FRA\"]\n[Date \"1858.11.02\"]\n[White \"Paul Morphy\"]\n[Black \"Duke Karl / Count Isouard\"]\n[Result \"1-0\"]\n[ECO \"C41\"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0\n";
@@ -703,7 +1096,7 @@ const store = {
 const S = {
   game: null, analysis: null, classes: null, summary: null, pgn: '', key: '', cur: 0, view: 'summary', flipped: false,
   me: null, depth: store.get('depth', 18), theme: store.get('theme', 'brown'), arrows: store.get('arrows', true), user: store.get('user', ''),
-  bestArrow: store.get('bestArrow', true), retry: null, explore: null, sel: null, anim: null, busy: null, error: null, ccAcc: null, ccUrl: null,
+  bestArrow: store.get('bestArrow', true), adv: store.get('adv', true), retry: null, explore: null, sel: null, anim: null, busy: null, error: null, ccAcc: null, ccUrl: null,
 };
 const THEMES = {brown: ['#f0d9b5', '#b58863'], green: ['#ebecd0', '#739552'], blue: ['#dee3e6', '#8ca2ad']};
 function applyTheme() { const t = THEMES[S.theme] || THEMES.brown; document.documentElement.style.setProperty('--sq-l', t[0]); document.documentElement.style.setProperty('--sq-d', t[1]); }
@@ -1049,10 +1442,11 @@ const Live = {
     });
   },
 };
-let liveTimer = null;
+let liveTimer = null; let advLast = 0;
+function advTick() { const now = performance.now(); if (now - advLast > 900 || !Live.running) { advLast = now; renderAdv(); } }
 function liveUpdate(now) {
   if (liveTimer && !now) return;
-  const run = () => { liveTimer = null; renderEval(); refreshArrows(); if (S.explore) { renderCoachBox(); const sm = shownMove(); if (sm && sm.C) refreshBadge(sm); } };
+  const run = () => { liveTimer = null; renderEval(); refreshArrows(); if (S.explore) { renderCoachBox(); const sm = shownMove(); if (sm && sm.C) refreshBadge(sm); advTick(); } };
   if (now) { clearTimeout(liveTimer); run(); } else liveTimer = setTimeout(run, 180);
 }
 function refreshBadge(sm) {
@@ -1118,7 +1512,7 @@ function renderPanel() {
   if (S.view === 'games') {
     body.classList.remove('rv');
     head.innerHTML = (S.game && S.key !== 'sample' ? `<button class="btn icon back" id="gamesBack" aria-label="Back to the review">${BACK}</button>` : '<span style="width:36px"></span>') + '<span class="title">Your games</span><span style="width:36px"></span>';
-    body.innerHTML = gamesHtml(); foot.innerHTML = ''; return;
+    body.innerHTML = gamesHtml(); foot.innerHTML = ''; renderAdv(); return;
   }
   head.innerHTML = (review ? `<button class="btn icon back" id="backBtn" aria-label="Back to summary">${BACK}</button>` : '<span style="width:36px"></span>') +
     `<span class="title">${review ? 'Move by move' : 'Game Review'}</span><span style="width:36px"></span>`;
@@ -1188,7 +1582,7 @@ function coachSection() {
   if (S.explore) {
     const ex = S.explore; const sm = shownMove(); const e = Live.cache.get(exFen()); const s = boardScore();
     const depth = e ? (e.terminal ? 'final position' : 'depth ' + (e.depth || 0) + (Live.running && Live.fen === exFen() ? '…' : '')) : 'starting engine…';
-    if (sm && sm.C) { const x = explainMove(sm.P, sm.C); coach = coachHtml(sm.C.cls, x.title, x.text, fmtScore(s), s && scorePawns(s) < 0); }
+    if (sm && sm.C) { const x = explainMove(sm.P, sm.C); const t = advTarget(); coach = coachHtml(sm.C.cls, x.title, (t && !t.pending && coachReason(sm.C, t)) || x.text, fmtScore(s), s && scorePawns(s) < 0); }
     else if (sm) coach = coachHtml(null, sm.P.san + ': analysing…', 'The engine is checking this move.', s ? fmtScore(s) : '', s && scorePawns(s) < 0);
     const L = e && e.lines && e.lines[0];
     const bestLine = L ? pvToSan(exFen(), L.pv, 6).join(' ') : '';
@@ -1209,11 +1603,22 @@ function coachSection() {
     return coach + `<div class="acts">${arrowBtn}<button class="btn primary" id="nextKey">Next key move</button></div>`;
   }
   const i = S.cur - 1, c = S.classes[i]; const ex = explain(g, S.classes, i); const s = evalAt(S.cur);
-  coach = coachHtml(c.cls, ex.title, ex.text, fmtScore(s), s && scorePawns(s) < 0);
+  coach = coachHtml(c.cls, ex.title, coachReason(c, {P: g.plies[i], C: c, A: S.analysis[i], B: S.analysis[i + 1], ply: i, prevPly: g.plies[i - 1], prevOwn: g.plies[i - 2]}) || ex.text, fmtScore(s), s && scorePawns(s) < 0);
   const can = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c.cls);
   coach += `<div class="acts">${arrowBtn}${can ? '<button class="btn" id="retryBtn">Retry</button>' : ''}<button class="btn primary" id="nextKey">Next key move</button></div>`;
   if (S.bestArrow && S.cur < g.plies.length) { const n = S.classes[S.cur]; coach += `<p class="small muted" style="margin:8px 0 0">Best now: <b style="color:#fff">${esc(n.bestPv.slice(0, 6).join(' '))}</b></p>`; }
   return coach;
+}
+// One concrete, board-based sentence for the coach bubble (falls back to the generic text when nothing stands out).
+function coachReason(c, t) {
+  if (['book', 'forced'].includes(c.cls)) return null;
+  const ins = insightFor(t); if (!ins) return null;
+  const bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c.cls);
+  const f = ins.does.find((x) => (bad ? x.tone === 'bad' : x.tone === 'good'));
+  const tail = bad && c.bestSan ? ' ' + c.bestSan + ' was ' + (c.cls === 'inaccuracy' ? 'better.' : 'the move.') : '';
+  if (f) return f.t + tail;
+  if (bad && ins.reply && ins.replyFacts && ins.replyFacts[0]) return 'It lets ' + (t.P.color === 'w' ? 'Black' : 'White') + ' play ' + ins.reply + ': ' + ins.replyFacts[0].t.charAt(0).toLowerCase() + ins.replyFacts[0].t.slice(1) + tail;
+  return null;
 }
 function renderCoachBox() { const b = $('coachBox'); if (b) b.innerHTML = coachSection(); }
 function reviewHtml() {
@@ -1342,6 +1747,148 @@ function openGames() {
 }
 document.addEventListener('submit', (e) => { if (e.target.id === 'userForm') { e.preventDefault(); loadGames($('userBox').value); } });
 
+/* ---------- advanced analysis (left panel) ---------- */
+const BANDS = [['best', 0, 0], ['excellent', 0, 2], ['good', 2, 5], ['inaccuracy', 5, 10], ['mistake', 10, 20], ['blunder', 20, 100]];
+const BAND_LABEL = {0: 'losing', 1: 'about equal', 2: 'winning'};
+const pct = (x) => Math.round(x * 100);
+const insightCache = new Map();
+// Everything the panel needs about the move on the board: the ply, its grade, both analyses and context.
+function advTarget() {
+  if (!S.game || !S.classes || S.retry) return null;
+  if (S.explore) {
+    const ex = S.explore; if (!ex.idx) return null; const i = ex.idx;
+    const P = ex.moves[i - 1]; const C = exploreClass(i); if (!C) return {P, pending: true};
+    const A = i === 1 ? S.analysis[ex.base] : Live.cache.get(ex.moves[i - 2].fenAfter);
+    const Bc = Live.cache.get(P.fenAfter); const B = Bc && Bc.terminal ? {terminal: Bc.terminal} : Bc;
+    const prevPly = i === 1 ? S.game.plies[ex.base - 1] : ex.moves[i - 2];
+    const prevOwn = i >= 3 ? ex.moves[i - 3] : i === 2 ? S.game.plies[ex.base - 1] : S.game.plies[ex.base - 2];
+    return {P, C, A, B, ply: ex.base + i - 1, prevPly, prevOwn, explored: true, depth: Bc ? Bc.depth : 0};
+  }
+  if (S.cur === 0 || S.view !== 'review') return null;
+  const i = S.cur - 1;
+  return {P: S.game.plies[i], C: S.classes[i], A: S.analysis[i], B: S.analysis[i + 1], ply: i, prevPly: S.game.plies[i - 1], prevOwn: S.game.plies[i - 2]};
+}
+function insightFor(t) {
+  const key = t.P.fen + '|' + t.P.uci + '|' + (t.explored ? t.depth : 'g') + '|' + t.C.cls;
+  if (!insightCache.has(key)) { try { insightCache.set(key, moveInsight(t.P, t.A, t.B, t.C, {ply: t.ply, prevPly: t.prevPly, prevOwn: t.prevOwn})); } catch (e) { insightCache.set(key, null); } if (insightCache.size > 300) insightCache.delete(insightCache.keys().next().value); }
+  return insightCache.get(key);
+}
+const moverName = (c) => esc(c === 'w' ? S.game.headers.White || 'White' : S.game.headers.Black || 'Black');
+const whitePersp = (s, color) => (s ? (color === 'w' ? s : {t: s.t, v: -s.v}) : null);
+function factList(list, empty) {
+  if (!list || !list.length) return empty ? `<p class="aempty">${empty}</p>` : '';
+  return '<ul class="facts">' + list.map((f) => `<li class="${f.tone}">${esc(f.t)}</li>`).join('') + '</ul>';
+}
+function whyHtml(t, ins) {
+  const {P, C} = t; const cls = C.cls; const ck = C.checks || {};
+  const h = S.game.headers; const elo = P.color === 'w' ? h.WhiteElo : h.BlackElo;
+  const second = t.A && t.A.lines && t.A.lines[1]; const secondSan = second ? pvToSan(P.fen, [second.pv[0]], 1)[0] : null;
+  const loss = C.loss * 100;
+  let h1 = `<p class="wc">${moverName(P.color)}’s winning chances${elo && elo !== '?' ? ' (rated ' + esc(elo) + ')' : ''}: <b>${pct(C.epBefore)}%</b> with the best move, <b>${pct(C.epAfter)}%</b> after ${esc(P.san)}${C.loss > 0.0005 ? ` <span class="lossv">−${loss.toFixed(1)}%</span>` : ''}.</p>`;
+  const eb = whitePersp(C.bestScore, P.color);
+  const ea = (t.B && (t.B.terminal || (t.B.lines && t.B.lines[0])) && whiteScore(t.B, P.fenAfter)) || whitePersp(C.afterScore, P.color);
+  if (eb && ea) h1 += `<p class="small muted">Engine evaluation: ${esc(fmtScore(eb))} → ${esc(fmtScore(ea))}</p>`;
+  // the expected-points scale with a marker
+  const at = Math.min(100, loss); const markPos = (x) => (x <= 20 ? x / 20 * 80 : 80 + Math.min(20, (x - 20) / 80 * 20));
+  h1 += '<div class="scale">' + BANDS.slice(1).map(([b, lo, hi]) => `<span style="left:${markPos(lo)}%;width:${markPos(hi) - markPos(lo)}%;background:${COLOR(b)}" title="${LABEL[b]} ${lo}–${hi === 100 ? '100' : hi}%"></span>`).join('') +
+    `<i style="left:calc(${markPos(at)}% - 1px)"></i></div><div class="scalel"><span>0</span><span style="left:${markPos(2)}%">2</span><span style="left:${markPos(5)}%">5</span><span style="left:${markPos(10)}%">10</span><span style="left:${markPos(20)}%">20%+</span></div>`;
+  const lines = [];
+  const band = BANDS.find(([b]) => b === cls);
+  switch (cls) {
+    case 'book': lines.push(`The position after ${esc(P.san)} is in the opening book${C.opening && C.opening.name ? ' (' + esc(C.opening.name) + ')' : ''}, so it isn’t graded by the engine.`); break;
+    case 'forced': lines.push('It was the only legal move, so there was nothing to choose.'); break;
+    case 'best': lines.push('It’s the engine’s top choice in this position: no expected points lost.' + (secondSan && second.pv[0] !== P.uci ? ` Next best was ${esc(secondSan)} (${pct(C.epSecond)}%).` : '')); break;
+    case 'brilliant': lines.push(`chess.com’s rule: a good piece sacrifice that is the best move. Here ${esc(C.sac.san)} would win your ${PIECE_NAMES[C.sac.type]} and leave ${C.checks.brilliant.net} points ahead after the exchange, the engine still rates ${esc(P.san)} best, you’re not worse after it (${pct(C.epAfter)}%), and ${C.checks.brilliant.mating ? 'it starts a forced mate' : 'you weren’t already completely winning without it (best alternative ' + pct(C.epSecond) + '%)'}.`); break;
+    case 'great': {
+      const g = ck.great;
+      if (g.onlyMove) lines.push(`chess.com’s rule: a move critical to the outcome. This was the only good move: the next best (${esc(secondSan)}) leaves ${pct(C.epSecond)}% instead of ${pct(C.epBefore)}%, a ${pct(g.gap)}% gap (needs ${pct(g.need)}%).`);
+      if (g.turn) lines.push(`It turns the game from ${BAND_LABEL[g.fromBand]} to ${BAND_LABEL[g.toBand]}, and no other move did that (next best ${esc(secondSan)} stays ${BAND_LABEL[g.altBand]}).`);
+      break;
+    }
+    case 'miss': {
+      const m = ck.miss;
+      if (m.missedMate) lines.push('You had a forced checkmate and this move lets it go.');
+      if (m.oppErred) lines.push(`chess.com’s rule: failing to punish the opponent’s mistake. ${moverName(P.color === 'w' ? 'b' : 'w')}’s previous move was a ${LABEL[m.oppCls].toLowerCase()}; ${esc(C.bestSan)} would have kept ${pct(C.epBefore)}%, but ${esc(P.san)} drops to ${pct(C.epAfter)}%.`);
+      break;
+    }
+    default: if (band) lines.push(`chess.com grades ordinary moves by the drop in expected points. A drop of ${loss.toFixed(1)}% falls in the <b style="color:${COLOR(cls)}">${LABEL[cls]}</b> band (${band[1]}–${band[2] === 100 ? '100' : band[2]}%).`);
+  }
+  // Rules that were checked but didn't apply (only where they're close to relevant)
+  const not = [];
+  const b = ck.brilliant;
+  if (b && cls !== 'brilliant' && b.capturable && b.best) {
+    const why = []; if (b.net < 2) why.push('the material comes back in the exchange'); if (b.inCheckBefore) why.push('it answers a check'); if (b.rescued) why.push('it only moves a threatened piece away');
+    if (b.tookFree) why.push('it grabs an undefended piece'); if (!b.notAlreadyWinning && !b.mating) why.push('you were already completely winning without it'); if (!b.soundAfter) why.push('you’re worse after it');
+    if (why.length) not.push('Not Brilliant: ' + why.join(', ') + '.');
+  }
+  const g = ck.great;
+  if (g && cls === 'best' && g.top && g.gap !== null && g.gap > 0.04) {
+    const why = []; if (!g.onlyMove && !g.turn) why.push(`other moves were nearly as good (next best only ${pct(g.gap)}% worse, needs ${pct(g.need)}%)`);
+    if (g.recapture) why.push('it’s a plain recapture'); if (g.freeMaterial) why.push('it just takes free material'); if (g.escape) why.push('it just saves an attacked piece');
+    if (why.length) not.push('Not Great: ' + why.join(', ') + '.');
+  }
+  const m = ck.miss;
+  if (m && m.oppErred && cls !== 'miss' && C.loss >= 0.05) not.push(cls === 'blunder' ? 'Not just a Miss: the drop is 20% or more, so it counts as a Blunder.' : 'Not a Miss: the drop was too small to count.');
+  return `<section><h3>Why it’s ${cls === 'best' ? 'Best' : cls === 'book' ? 'a book move' : cls === 'forced' ? 'forced' : (/^[aeiou]/i.test(cls) ? 'an ' : 'a ') + LABEL[cls]}</h3>${h1}${lines.map((l) => `<p>${l}</p>`).join('')}${not.length ? `<details><summary>Other rules checked</summary>${not.map((l) => `<p class="small">${esc(l)}</p>`).join('')}</details>` : ''}</section>`;
+}
+function snapshotHtml(sn) {
+  const row = (lab, w, b, note) => `<tr><th>${lab}</th><td>${w}</td><td>${b}</td></tr>` + (note ? `<tr class="note"><td colspan="3">${note}</td></tr>` : '');
+  const pw = (c) => { const p = sn.pawns[c]; const parts = []; if (p.passed.size) parts.push('passed ' + [...p.passed].join(' ')); if (p.isolated.size) parts.push('isolated ' + [...p.isolated].join(' ')); if (p.doubled.size) parts.push('doubled ' + [...p.doubled].map((f) => f + '-file').join(' ')); return parts.join('; ') || '—'; };
+  const d = (a, b) => { const x = a - b; return x ? ` <span class="${x > 0 ? 'up' : 'dn'}">${x > 0 ? '+' : ''}${x}</span>` : ''; };
+  const md = sn.material.w - sn.material.b;
+  return `<section><h3>Position after the move</h3><table class="snap"><thead><tr><th></th><th>White</th><th>Black</th></tr></thead><tbody>
+    ${row('Material', sn.material.w, sn.material.b, md ? (md > 0 ? 'White' : 'Black') + ' is up ' + Math.abs(md) + ' point' + (Math.abs(md) > 1 ? 's' : '') : 'Material is level')}
+    ${row('Piece activity', sn.activity.w + d(sn.activity.w, sn.activityBefore.w), sn.activity.b + d(sn.activity.b, sn.activityBefore.b), 'Squares the knights, bishops, rooks and queens reach')}
+    ${row('Center control', sn.center.w, sn.center.b, 'Attacks on d4, e4, d5, e5')}
+    ${row('King pressure', sn.kingPressure.w, sn.kingPressure.b, 'Enemy attacks on the squares around each king (lower is safer)')}
+    ${row('Pawns', pw('w'), pw('b'))}
+  </tbody></table></section>`;
+}
+function keyMomentsHtml() {
+  const out = [];
+  S.classes.forEach((c, i) => {
+    if (!['brilliant', 'great', 'inaccuracy', 'mistake', 'miss', 'blunder'].includes(c.cls)) return;
+    const P = S.game.plies[i];
+    const ins = insightFor({P, C: c, A: S.analysis[i], B: S.analysis[i + 1], ply: i, prevPly: S.game.plies[i - 1], prevOwn: S.game.plies[i - 2]});
+    const bad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(c.cls);
+    const top = ins && (ins.does.find((f) => (bad ? f.tone === 'bad' : f.tone === 'good')) || (bad && c.bestSan ? {t: c.bestSan + ' was better' + (ins.better && ins.better.facts[0] ? ': ' + ins.better.facts[0].t.charAt(0).toLowerCase() + ins.better.facts[0].t.slice(1) : '.')} : null));
+    out.push(`<button class="km" data-ply="${i + 1}">${icon(c.cls)}<span><b>${Math.floor(i / 2) + 1}${P.color === 'w' ? '.' : '…'} ${esc(P.san)}</b> ${LABEL[c.cls]}${top ? `<em>${esc(top.t)}</em>` : ''}</span></button>`);
+  });
+  return out.length ? out.join('') : '<p class="aempty">No key moments: every move was solid.</p>';
+}
+function renderAdv() {
+  const el = $('adv'); const on = !!S.adv && !!S.game; el.hidden = !on; $('app').classList.toggle('withadv', on);
+  $('advBtn').setAttribute('aria-pressed', String(!!S.adv));
+  if (!on) return;
+  let html = '<div class="ahead">Advanced analysis</div><div class="abody">';
+  if (!S.classes) html += '<p class="aempty">Available once the analysis finishes.</p>';
+  else {
+    const t = advTarget();
+    if (!t) {
+      html += `<section><p>Step through the review and this panel explains each move: why it got its grade under chess.com’s rules, what it changes on the board, what it allows, and what was better. Play your own moves on the board to get the same breakdown for them.</p></section><section><h3>Key moments</h3>${keyMomentsHtml()}</section>`;
+    } else if (t.pending) html += `<section><h3>${esc(t.P.san)}</h3><p class="aempty">Analysing this move…</p></section>`;
+    else {
+      const ins = insightFor(t); const {P, C} = t;
+      const num = Math.floor(t.ply / 2) + 1 + (P.color === 'w' ? '. ' : '… ');
+      html += `<div class="amove">${icon(C.cls)}<div><b>${esc(num + P.san)}</b><span style="color:${COLOR(C.cls)}">${LABEL[C.cls]}</span>${t.explored ? '<em>your exploration</em>' : ''}</div></div>`;
+      html += whyHtml(t, ins);
+      if (ins) {
+        html += `<section><h3>What ${esc(P.san)} does</h3>${factList(ins.does, 'No direct tactics or structural change: the difference is about longer-term play, shown in the engine line below.')}</section>`;
+        if (ins.reply || ins.allows.length) {
+          html += `<section><h3>${C.isTop || ['book', 'forced'].includes(C.cls) ? 'What comes next' : 'What it allows'}</h3>`;
+          if (ins.reply) html += `<p>Best reply: <b>${esc(ins.reply)}</b></p>` + factList(ins.replyFacts);
+          html += factList(ins.allows);
+          if (ins.line) html += `<p class="line">Engine line: ${esc(ins.line)}</p>`;
+          html += '</section>';
+        }
+        if (ins.better) html += `<section><h3>Better was ${esc(ins.better.san)}</h3>${factList(ins.better.facts, 'Its advantage is positional rather than an immediate tactic.')}${ins.better.line ? `<p class="line">Engine line: ${esc(ins.better.line)}</p>` : ''}</section>`;
+        html += snapshotHtml(ins.snapshot);
+      }
+    }
+  }
+  el.innerHTML = html + '</div>';
+}
+
 /* ---------- navigation & actions ---------- */
 function goTo(n) {
   if (!S.game) return;
@@ -1373,7 +1920,7 @@ function retryMove(P) {
   else { r.ok = false; r.msg = P.san + ' isn’t it. Try again?'; }
   render();
 }
-function render() { renderBoard(); renderEval(); renderPlayers(); renderPanel(); }
+function render() { renderBoard(); renderEval(); renderPlayers(); renderPanel(); renderAdv(); }
 let playTimer = null;
 function togglePlay() { if (S.playing) { S.playing = false; clearInterval(playTimer); renderPanel(); return; } if (S.explore) exitExplore(); S.playing = true; renderPanel(); playTimer = setInterval(() => { if (!S.game || S.cur >= S.game.plies.length) { S.playing = false; clearInterval(playTimer); renderPanel(); return; } goTo(S.cur + 1); }, 1100); }
 
@@ -1383,7 +1930,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.cc) { const g = CC.games[+t.dataset.cc]; if (g) openPgn(g.pgn, {ccAcc: g.accuracies ? {w: g.accuracies.white, b: g.accuracies.black} : null, ccUrl: g.url}).catch((er) => { CC.status = er.message; S.view = 'games'; renderPanel(); }); return; }
   if (t.dataset.kind) { CC.filter = t.dataset.kind; renderPanel(); return; }
   if (t.dataset.ex) { const ex = S.explore; const n = +t.dataset.ex; if (ex && n !== ex.idx) { ex.idx = n; render(); Live.analyse(curFen()); } return; }
-  if (t.dataset.ply) { goTo(+t.dataset.ply); return; }
+  if (t.dataset.ply) { if (S.view !== 'review' && S.classes) S.view = 'review'; goTo(+t.dataset.ply); return; }
   if (t.dataset.nav) { const n = t.dataset.nav; if (n === 'play') togglePlay(); else if (n === 'prev') step(-1); else if (n === 'next') step(1); else goTo(n === 'first' ? 0 : S.game.plies.length); return; }
   switch (t.id) {
     case 'startBtn': S.view = 'review'; goTo(0); break;
@@ -1398,6 +1945,7 @@ document.addEventListener('click', (e) => {
     case 'flipBtn': S.flipped = !S.flipped; render(); break;
     case 'importBtn': openImport(); break;
     case 'gamesBtn': openGames(); break;
+    case 'advBtn': S.adv = !S.adv; store.set('adv', S.adv); renderAdv(); requestAnimationFrame(drawGraph); break;
     case 'gamesBack': S.view = 'summary'; render(); break;
     case 'moreGames': loadMoreGames(25); break;
     case 'settingsBtn': openSettings(); break;
