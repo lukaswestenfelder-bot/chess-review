@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Game Review</title>
-<meta name="description" content="Free chess game review: enter a chess.com username, pick a game, and Stockfish grades every move (brilliant, great, best, mistake, blunder…) with accuracy, game rating, eval graph, best-move arrows and an advanced panel that explains why each move got its grade. Explore any other move with a live engine. Runs in your browser.">
+<meta name="description" content="Free chess game review and rated puzzles: enter a chess.com username, pick a game, and Stockfish grades every move (brilliant, great, best, mistake, blunder…) with accuracy, game rating, eval graph, best-move arrows and an advanced panel that explains why each move got its grade. Explore any other move with a live engine. Plus rated puzzles from Lichess that adapt to your level. Runs in your browser.">
 <meta property="og:title" content="Chess Game Review"><meta property="og:description" content="Enter a chess.com username and review any game: move grades, accuracy, game rating, best moves and free exploration, analysed in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='6' fill='%2381b64c'/%3E%3Cpath d='M8 20h10v-2.2H8zm1.2-3.4h7.6c-.6-2.2-.4-4.4.9-6.3l-2.2-.7.4-2.1-2.4 1.2L11.7 6l-.9 2.6c-1.6.9-2.4 2.6-2 4.4l2.7-1.3c.2 1.9-.6 3.4-2.3 4.9z' fill='%23fff'/%3E%3C/svg%3E">
 <script type="importmap">{"imports": {"chessjs": "https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.js", "sfpkg": "https://cdn.jsdelivr.net/npm/@chessle/chess.js-extended@0.1.0/dist/index.js"}, "integrity": {"https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.js": "sha384-L0SnMpUnYUX6GNzeu549NqRJHDc9gljfSbFwmJFLZRNJiKLrLI+W9Cpw/DgHy5Vu", "https://cdn.jsdelivr.net/npm/@chessle/chess.js-extended@0.1.0/dist/index.js": "sha384-MojWRcw6vuuc+to/0uatYDHz4oiTuzgZfl3W/MFAaIB4sgPExoquVbhdNGdwWISC"}}</script>
@@ -17,7 +17,7 @@
    COLOUR and TYPE: charcoal panels, one green for action, the ten grading colours; Figtree throughout.
    LAYOUT: board column beside a 420px panel; stacks under 900px. */
 :root{color-scheme:dark;--bg:#302e2b;--panel:#262522;--panel2:#1f1e1b;--raise:#3a3835;--line:#3d3a36;--ink:#fff;--muted:#bab9b6;--dim:#8b8987;
---green:#81b64c;--green2:#5d9948;--c-brilliant:#26c2a3;--c-great:#749bbf;--c-best:#81b64c;--c-excellent:#81b64c;--c-good:#95b776;--c-book:#a88865;--c-inaccuracy:#f7c631;--c-mistake:#ffa459;--c-miss:#ff7769;--c-blunder:#fa412d;--c-forced:#97af8b;
+--green:#81b64c;--green2:#5d9948;--hl-last:#f7ec5d;--hl-ok:#81b64c;--hl-bad:#fa412d;--c-brilliant:#26c2a3;--c-great:#749bbf;--c-best:#81b64c;--c-excellent:#81b64c;--c-good:#95b776;--c-book:#a88865;--c-inaccuracy:#f7c631;--c-mistake:#ffa459;--c-miss:#ff7769;--c-blunder:#fa412d;--c-forced:#97af8b;
 --sq-l:#f0d9b5;--sq-d:#b58863}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -45,6 +45,7 @@ button{cursor:pointer}
 <header class="top">
   <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#81b64c"/><path d="M8 20h10v-2.2H8zm1.2-3.4h7.6c-.6-2.2-.4-4.4.9-6.3l-2.2-.7.4-2.1-2.4 1.2L11.7 6l-.9 2.6c-1.6.9-2.4 2.6-2 4.4l2.7-1.3c.2 1.9-.6 3.4-2.3 4.9z" fill="#fff"/></svg>Game Review</div>
   <span class="chip" id="engineChip">Engine loading…</span>
+  <button class="btn" id="puzzlesBtn" aria-pressed="false" title="Rated puzzles"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.5 3a2.5 2.5 0 0 1 2.45 3H15a1 1 0 0 1 1 1v3.05a2.5 2.5 0 1 1 0 4.9V18a1 1 0 0 1-1 1h-3.05a2.5 2.5 0 1 0-4.9 0H4a1 1 0 0 1-1-1v-3.05a2.5 2.5 0 1 0 0-4.9V7a1 1 0 0 1 1-1h3.05A2.5 2.5 0 0 1 9.5 3z"/></svg><span class="t">Puzzles</span></button>
   <button class="btn" id="advBtn" aria-pressed="false" title="Advanced analysis: why each move got its grade"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM7.5 5.5h2v2.3l1.6 1.6-1.4 1.4-2.2-2.2z"/></svg><span class="t">Advanced</span></button>
   <button class="btn" id="gamesBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 4h2v2H3zm4 0h10v2H7zM3 9h2v2H3zm4 0h10v2H7zm-4 5h2v2H3zm4 0h10v2H7z"/></svg><span class="t">My games</span></button>
   <button class="btn primary" id="importBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M9 3h2v8l3-3 1.4 1.4L10 14.8 4.6 9.4 6 8l3 3zM4 15h12v2H4z"/></svg><span class="t">Import game</span></button>
@@ -219,6 +220,71 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
 .km{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:#302e2b;border-radius:7px;padding:8px 9px;margin-top:6px}
 .km:hover{background:#3b3935}.km svg{width:20px;height:20px;flex:none;margin-top:1px}
 .km em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:2px}
+body.pzmode #advBtn{display:none}
+body.pzmode .evalbar{display:none}
+body.pzmode .boardcol{width:var(--bs)}
+body.pzmode .pbar{padding-left:0}
+.pzico{width:34px;height:34px;border-radius:7px;background:#81b64c;display:grid;place-items:center;flex:none}
+.pzico svg{width:22px;height:22px}
+.pzrt{font-size:19px;margin:0 2px}
+.pztarget{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.lvl{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:10px;color:#fff;vertical-align:2px}
+.lvl.easy{background:#5d9948}.lvl.med{background:#b78b12}.lvl.hard{background:#d9662a}.lvl.vhard{background:#c8302c}
+.pzstat{display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:10px;background:#3a3835}
+.pzstat.anim{animation:pzIn .34s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pzIn{from{transform:translateY(-10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.pzstat>svg{width:40px;height:40px;flex:none}
+.pzstat .sw{position:relative;width:40px;height:40px;border-radius:9px;flex:none}
+.pzstat .sw .pc{inset:8%}
+.pzstat .sw.w{background:#fff}.pzstat .sw.b{background:#161513;box-shadow:inset 0 0 0 2px #5a5753}
+.pzstat .t1{font-weight:800;font-size:19px}.pzstat .t2{color:#d0cecb;font-size:14px;margin-top:2px}
+.pzstat.ok{background:#2e4320}.pzstat.ok .t1{color:#a6dc72}
+.pzstat.bad{background:#4b221d}.pzstat.bad .t1{color:#ff8b7b}
+.pzme{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:10px;background:#2b2926}
+.pzme .lab{font-size:12.5px;color:var(--muted);font-weight:700}
+.pzme .lab2{font-size:12.5px;color:var(--dim);font-weight:600;margin-top:2px}
+.pzme .big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.delta{display:inline-block;margin-left:8px;font-size:15px;font-weight:800;padding:2px 7px;border-radius:6px;vertical-align:4px;animation:dIn .55s cubic-bezier(.2,1.6,.4,1)}
+.delta.up{background:#3a5a26;color:#bdf28f}.delta.dn{background:#5c2a24;color:#ffb3a8}.delta.z{background:#3d3a36;color:#ccc}
+@keyframes dIn{from{transform:translateY(10px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.spark{margin-left:auto;width:110px;height:36px;flex:none}
+.pzinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:14px 2px 0;font-size:14px}
+.pzinfo dt{color:var(--muted);font-weight:700}.pzinfo dd{margin:0;font-weight:700}
+.pzinfo a{color:#8fc1ee}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tags span{background:#3a3835;border-radius:12px;padding:2px 9px;font-size:12.5px;font-weight:700}
+.sol{line-height:1.6}.sol .my{color:#a6dc72}
+.pzsec{margin-top:16px}.pzsec h3{margin:0 0 4px;font-size:13px;color:#d6d5d3}
+.seg{display:flex;background:#1c1b19;border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;min-height:34px;font-weight:800;font-size:13.5px;color:#c9c7c4}
+.seg button[aria-pressed=true]{background:#4c4945;color:#fff}
+.recent{display:flex;gap:6px;flex-wrap:wrap}
+.recent span{font-size:12.5px;font-weight:800;padding:4px 8px;border-radius:6px;background:#2b2926}
+.recent span.w{box-shadow:inset 0 -3px 0 #81b64c}.recent span.l{box-shadow:inset 0 -3px 0 #fa412d}
+.recent em{font-style:normal;margin-left:3px}.recent em.up{color:#9bd06a}.recent em.dn{color:#ff8b7b}
+.pzfoot{display:flex;gap:8px}.pzfoot .btn{flex:1;min-height:50px;font-size:16px;gap:6px}
+.pzfoot .btn.primary{flex:1.6}
+.pzfoot .btn svg{width:19px;height:19px}
+.pzfoot .btn[disabled]{opacity:.45;cursor:default}
+#pzSound[aria-pressed=false]{color:var(--dim)}
+.badge.pop{animation:pop .4s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
+.pc.shake{animation:shake .45s .16s}
+@keyframes shake{20%{translate:-9% 0}40%{translate:8% 0}60%{translate:-5% 0}80%{translate:3% 0}}
+.sq.hint::after{content:"";position:absolute;inset:4%;border-radius:50%;z-index:3;box-shadow:inset 0 0 0 4px #ffd54a,0 0 12px #ffd54a88;animation:hintP 1.1s ease-in-out infinite;pointer-events:none}
+@keyframes hintP{50%{transform:scale(.9);opacity:.65}}
+.board.win{animation:winG 1.1s ease-out}
+@keyframes winG{0%{box-shadow:0 0 0 0 #81b64ccc}100%{box-shadow:0 0 0 24px #81b64c00}}
+.board.lose{animation:loseG .8s ease-out}
+@keyframes loseG{0%{box-shadow:0 0 0 0 #fa412dbb}100%{box-shadow:0 0 0 18px #fa412d00}}
+.burst{position:absolute;inset:0;z-index:8;pointer-events:none}
+.burst i{position:absolute;left:45%;top:45%;width:10%;height:10%;border-radius:2px;animation:fly .95s cubic-bezier(.12,.75,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.promo{position:absolute;z-index:20;width:12.5%;display:flex;background:#f1f0ee;border-radius:5px;box-shadow:0 8px 24px #000b;overflow:hidden;animation:pzIn .2s ease-out}
+.promo button{position:relative;border:0;background:none;aspect-ratio:1;padding:0;width:100%}
+.promo button:hover{background:#dcdad6}
+.promo .pc{inset:5%}
+.spin{width:30px;height:30px;margin:5px;border:3px solid #ffffff33;border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
 .err{background:#4a2420;color:#ffd7d2;border-radius:7px;padding:10px 12px;margin-top:12px;font-weight:600}
 </style>
   <aside class="panel" id="panel" aria-live="polite">
@@ -262,7 +328,7 @@ textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Menlo,Consola
 .toggle{display:flex!important;grid-template-columns:none;align-items:center;gap:10px}
 .toggle input{width:20px;height:20px}
 </style>
-<footer class="foot">Analysis runs in your browser with Stockfish (GPLv3, via niklasf’s stockfish.js). Pieces: cburnett (GPLv2+). Openings: lichess chess-openings (CC0). Independent tool: not affiliated with chess.com, whose own review uses a newer engine and a private accuracy formula, so numbers will differ a little.</footer>
+<footer class="foot">Analysis runs in your browser with Stockfish (GPLv3, via niklasf’s stockfish.js). Pieces: cburnett (GPLv2+). Openings: lichess chess-openings (CC0). Puzzles: the Lichess puzzle database (CC0), loaded from lichess.org. Independent tool: not affiliated with chess.com, whose own review uses a newer engine and a private accuracy formula, so numbers will differ a little.</footer>
 
 <div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="dlg">
@@ -1094,7 +1160,7 @@ const store = {
   del(k) { try { localStorage.removeItem('gr.' + k); } catch (e) {} },
 };
 const S = {
-  game: null, analysis: null, classes: null, summary: null, pgn: '', key: '', cur: 0, view: 'summary', flipped: false,
+  mode: 'review', game: null, analysis: null, classes: null, summary: null, pgn: '', key: '', cur: 0, view: 'summary', flipped: false,
   me: null, depth: store.get('depth', 18), theme: store.get('theme', 'brown'), arrows: store.get('arrows', true), user: store.get('user', ''),
   bestArrow: store.get('bestArrow', true), adv: store.get('adv', true), retry: null, explore: null, sel: null, anim: null, busy: null, error: null, ccAcc: null, ccUrl: null,
 };
@@ -1224,12 +1290,13 @@ async function openPgn(pgn, opts = {}) {
   const parsed = parseGame(pgn);
   if (!parsed.sans.length) throw new Error('No moves found in that PGN.');
   const game = buildGame(parsed);
+  if (S.mode === 'puzzle') leavePuzzles();
   Engine.stopAll();
   S.game = game; S.pgn = pgn; S.analysis = null; S.classes = null; S.summary = null; S.cur = 0; S.view = 'summary'; S.retry = null; S.explore = null; S.sel = null; S.error = null; Live.stop();
   S.ccAcc = opts.ccAcc || null; S.ccUrl = opts.ccUrl || null;
   S.me = sideOf(game); S.flipped = S.me === 'b';
   S.key = gameKey(game, S.depth);
-  if (!opts.sample) store.set('last', {pgn, depth: S.depth, ccAcc: S.ccAcc, ccUrl: S.ccUrl});
+  if (!opts.sample && !opts.noStore) store.set('last', {pgn, depth: S.depth, ccAcc: S.ccAcc, ccUrl: S.ccUrl});
   render();
   await bookReady;
   const cached = opts.analysis || store.get(S.key, null);
@@ -1270,6 +1337,7 @@ const FILES_ = 'abcdefgh';
 function exFen() { const ex = S.explore; return ex.idx === 0 ? gameFen(ex.base) : ex.moves[ex.idx - 1].fenAfter; }
 function gameFen(n) { return n === 0 ? S.game.startFen : S.game.plies[n - 1].fenAfter; }
 function curFen() {
+  if (S.mode === 'puzzle') return PZ.cur || PZ.fen ? pzViewFen() : new ChessLib().fen();
   if (S.retry && S.retry.fen) return S.retry.fen;
   if (!S.game) return new ChessLib().fen();
   if (S.explore) return exFen();
@@ -1288,28 +1356,35 @@ function renderBoard() {
   if (drag) return;
   const fen = curFen(); const rows = fen.split(' ')[0].split('/'); const pos = {};
   rows.forEach((r, ri) => { let f = 0; for (const ch of r) { if (/\d/.test(ch)) f += +ch; else { pos[FILES_[f] + (8 - ri)] = (ch === ch.toLowerCase() ? 'b' : 'w') + ch.toUpperCase(); f++; } } });
-  const sm = shownMove(); const hl = {};
-  if (S.retry) { if (S.retry.last) { hl[S.retry.last.from] = S.retry.ok ? 'var(--c-best)' : 'var(--c-blunder)'; hl[S.retry.last.to] = hl[S.retry.last.from]; } }
+  const PZm = S.mode === 'puzzle'; const sm = PZm ? null : shownMove(); let hl = {}; let pzBadge = null;
+  if (PZm) { if (PZ.vi != null) { const L = PZ.vi > 0 ? PZ.line[PZ.vi - 1] : null; if (L) hl = {[L.from]: 'var(--hl-last)', [L.to]: 'var(--hl-last)'}; } else { hl = Object.assign({}, PZ.hl); pzBadge = PZ.badge; } }
+  else if (S.retry) { if (S.retry.last) { hl[S.retry.last.from] = S.retry.ok ? 'var(--c-best)' : 'var(--c-blunder)'; hl[S.retry.last.to] = hl[S.retry.last.from]; } }
   else if (sm) { const col = sm.C ? COLOR(sm.C.cls) : '#ffff33'; hl[sm.P.from] = col; hl[sm.P.to] = col; }
   const sel = S.sel; const targets = targetsOf(sel); const turn = fen.split(' ')[1];
-  const canMove = S.game && !(S.retry && S.retry.done) && (!S.retry || S.retry.color === turn);
+  const canMove = PZm ? pzCanMove() : S.game && !(S.retry && S.retry.done) && (!S.retry || S.retry.color === turn);
   let html = '';
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     const sq = squareAt(r, c); const dark = (r + c) % 2 === 1; const p = pos[sq];
     const own = canMove && p && p[0] === turn;
-    html += `<div class="sq${dark ? ' d' : ''}${sq === sel ? ' sel' : ''}${own || targets[sq] !== undefined ? ' clickable' : ''}" data-sq="${sq}">`;
+    html += `<div class="sq${dark ? ' d' : ''}${sq === sel ? ' sel' : ''}${own || targets[sq] !== undefined ? ' clickable' : ''}${PZm && PZ.hint === sq && PZ.vi == null ? ' hint' : ''}" data-sq="${sq}">`;
     if (hl[sq] || sq === sel) html += `<div class="hl" style="background:${hl[sq] || '#ff3'}"></div>`;
     if (c === 0) html += `<span class="co r">${sq[1]}</span>`;
     if (r === 7) html += `<span class="co f">${sq[0]}</span>`;
-    if (p) html += `<div class="pc ${p}" data-pc="${sq}"></div>`;
+    if (p) html += `<div class="pc ${p}${PZm && PZ.shake === sq ? ' shake' : ''}" data-pc="${sq}"></div>`;
     if (targets[sq] !== undefined) html += `<div class="dot${targets[sq] ? ' cap' : ''}"></div>`;
     if (sm && sm.C && sq === sm.P.to) html += `<div class="badge">${icon(sm.C.cls)}</div>`;
-    if (S.retry && S.retry.last && sq === S.retry.last.to) html += `<div class="badge">${icon(S.retry.ok ? 'best' : 'mistake')}</div>`;
+    if (!PZm && S.retry && S.retry.last && sq === S.retry.last.to) html += `<div class="badge">${icon(S.retry.ok ? 'best' : 'mistake')}</div>`;
+    if (pzBadge && pzBadge.sq === sq) html += `<div class="badge pop">${pzIcon(pzBadge.kind)}</div>`;
     html += '</div>';
   }
   html += `<svg class="arrows" viewBox="0 0 8 8">${arrowsSvg()}</svg>`;
+  if (PZm && PZ.promo && PZ.cur) {
+    const c = PZ.cur.color; const [x, y] = sqXY(PZ.promo.to); const topSide = y < 4;
+    html += `<div class="promo" style="left:${(x - 0.5) * 12.5}%;${topSide ? 'top:' + (y - 0.5) * 12.5 : 'bottom:' + (7.5 - y) * 12.5}%;flex-direction:${topSide ? 'column' : 'column-reverse'}">` +
+      ['q', 'n', 'r', 'b'].map((k) => `<button data-promo="${k}" aria-label="Promote to ${PIECE_NAMES[k]}"><div class="pc ${c}${k.toUpperCase()}"></div></button>`).join('') + '</div>';
+  }
   const b = $('board'); b.innerHTML = html;
-  b.classList.toggle('dim', !!S.explore);
+  b.classList.toggle('dim', !!S.explore && !PZm);
   if (S.anim) { animateMove(S.anim); S.anim = null; }
 }
 function sqXY(sq) { const f = FILES_.indexOf(sq[0]), r = +sq[1]; return S.flipped ? [7 - f + 0.5, r - 1 + 0.5] : [f + 0.5, 8 - r + 0.5]; }
@@ -1332,6 +1407,7 @@ function currentLines() {
   const a = S.analysis && S.analysis[S.cur]; return a && a.lines ? a : null;
 }
 function arrowsSvg() {
+  if (S.mode === 'puzzle') { const u = PZ.hintArrow; return u && PZ.vi == null ? arrow(u.slice(0, 2), u.slice(2, 4), '#ffd54a', isKnightMove(PZ.fen, u), 0.85) : ''; }
   if (!S.game) return '';
   if (S.retry) { if (S.retry.reveal) { const u = S.retry.best; return arrow(u.slice(0, 2), u.slice(2, 4), '#81b64c', /^N/.test(S.retry.bestSan || '')); } return ''; }
   const out = [];
@@ -1355,13 +1431,14 @@ function animateMove(P) {
 
 /* ---------- moving pieces: click or drag, anywhere in the game ---------- */
 let drag = null;
-function makePly(fen, from, to) {
+function makePly(fen, from, to, promo) {
   const g = new ChessLib(fen); const nLegal = g.moves().length;
-  const m = g.move({from, to, promotion: 'q'}); if (!m) return null;
+  const m = g.move({from, to, promotion: promo || 'q'}); if (!m) return null;
   return {fen, fenAfter: g.fen(), san: m.san, color: m.color, from: m.from, to: m.to, piece: m.piece, captured: m.captured || null,
     promotion: m.promotion || null, flags: m.flags, uci: m.from + m.to + (m.promotion || ''), nLegal, check: /[+#]$/.test(m.san), mate: /#$/.test(m.san)};
 }
 function playMove(from, to) {
+  if (S.mode === 'puzzle') { pzUserMove(from, to); return; }
   const P = makePly(curFen(), from, to); S.sel = null; if (!P) { renderBoard(); return; }
   if (S.retry) { retryMove(P); return; }
   if (S.playing) togglePlay();
@@ -1387,7 +1464,8 @@ function exploreStep(d) {
 }
 const boardEl = $('board');
 boardEl.addEventListener('pointerdown', (e) => {
-  const sqEl = e.target.closest('[data-sq]'); if (!sqEl || !S.game || e.button > 0) return;
+  const sqEl = e.target.closest('[data-sq]'); if (!sqEl || e.button > 0) return;
+  if (S.mode === 'puzzle') { if (PZ.promo) { PZ.promo = null; renderBoard(); return; } if (!pzCanMove()) return; } else if (!S.game) return;
   const sq = sqEl.dataset.sq; const fen = curFen(); const turn = fen.split(' ')[1];
   if (S.retry && (S.retry.done || S.retry.color !== turn)) return;
   if (S.sel && S.sel !== sq && targetsOf(S.sel)[sq] !== undefined) { playMove(S.sel, sq); return; }
@@ -1473,6 +1551,7 @@ function boardScore() {
   return evalAt(S.cur);
 }
 function renderEval() {
+  if (S.mode === 'puzzle') return;
   const bar = $('evalbar'); const s = boardScore();
   bar.classList.toggle('flip', S.flipped);
   if (!s && S.explore) return; // keep the last reading until the engine answers
@@ -1494,6 +1573,7 @@ function clockAt(color) {
   return /^\d+$/.test(tc) ? +tc : null;
 }
 function renderPlayers() {
+  if (S.mode === 'puzzle') { pzPlayers(); return; }
   const h = S.game ? S.game.headers : {};
   const make = (color) => {
     const name = color === 'w' ? h.White || 'White' : h.Black || 'Black'; const elo = color === 'w' ? h.WhiteElo : h.BlackElo;
@@ -1507,6 +1587,7 @@ function renderPlayers() {
 /* ---------- panel ---------- */
 const BACK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.5 4 2.5 10l6 6 1.4-1.4L6.3 11H17V9H6.3l3.6-3.6z"/></svg>';
 function renderPanel() {
+  if (S.mode === 'puzzle') { pzPanel(); return; }
   const head = $('phead'), body = $('pbody'), foot = $('pfoot');
   const review = S.view === 'review' && S.classes;
   if (S.view === 'games') {
@@ -1538,6 +1619,7 @@ function summaryLine() {
   const g = S.game, sm = S.summary; const res = g.result; const me = S.me;
   const name = (c) => esc(c === 'w' ? g.headers.White || 'White' : g.headers.Black || 'Black');
   const winner = res === '1-0' ? 'w' : res === '0-1' ? 'b' : null;
+  if (/^Lichess puzzle /.test(g.headers.Event || '')) return 'Here’s the puzzle line with the engine. Step through it to see why each move works.';
   if (me) {
     const mine = S.classes.map((c, i) => (g.plies[i].color === me ? c.epBefore : 1 - c.epBefore));
     const peak = Math.max(...mine), low = Math.min(...mine); const acc = sm.acc[me];
@@ -1857,7 +1939,7 @@ function keyMomentsHtml() {
   return out.length ? out.join('') : '<p class="aempty">No key moments: every move was solid.</p>';
 }
 function renderAdv() {
-  const el = $('adv'); const on = !!S.adv && !!S.game; el.hidden = !on; $('app').classList.toggle('withadv', on);
+  const el = $('adv'); const on = !!S.adv && !!S.game && S.mode !== 'puzzle'; el.hidden = !on; $('app').classList.toggle('withadv', on);
   $('advBtn').setAttribute('aria-pressed', String(!!S.adv));
   if (!on) return;
   let html = '<div class="ahead">Advanced analysis</div><div class="abody">';
@@ -1888,6 +1970,343 @@ function renderAdv() {
   }
   el.innerHTML = html + '</div>';
 }
+
+/* ---------- puzzles ---------- */
+// Puzzles come one at a time from Lichess's public puzzle API (puzzle database is CC0). Ratings are Glicko-style, kept in this browser.
+const PZ_ANCHORS = [['easiest', 900], ['easier', 1200], ['normal', 1500], ['harder', 1800], ['hardest', 2100]];
+const PZ_MODES = [['standard', 'Standard', 0], ['hard', 'Hard', 200], ['extra', 'Extra Hard', 400]];
+const PUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M9.5 3a2.5 2.5 0 0 1 2.45 3H15a1 1 0 0 1 1 1v3.05a2.5 2.5 0 1 1 0 4.9V18a1 1 0 0 1-1 1h-3.05a2.5 2.5 0 1 0-4.9 0H4a1 1 0 0 1-1-1v-3.05a2.5 2.5 0 1 0 0-4.9V7a1 1 0 0 1 1-1h3.05A2.5 2.5 0 0 1 9.5 3z"/></svg>';
+const BULB = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3V15h6v-.9c0-.5.2-1 .6-1.3A6 6 0 0 0 10 2zM7 16.5h6V18H7z"/></svg>';
+const SPEAKER = (on) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7.5h3L10.5 4v12L6 12.5H3z"/>${on ? '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.2 7.3a4 4 0 0 1 0 5.4M15.4 5.2a7 7 0 0 1 0 9.6"/>' : '<path stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.5 7.5l5 5m0-5l-5 5"/>'}</svg>`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PZ = {
+  me: Object.assign({r: 1200, rd: 150, n: 0, streak: 0, bestStreak: 0, hist: [], recent: []}, store.get('pz', {})),
+  mode: store.get('pzMode', 'standard'), sound: store.get('sound', true),
+  cur: null, next: null, status: 'idle', err: '', token: 0, fen: null, step: 0, line: [], vi: null,
+  failed: false, retry: false, result: null, delta: null, hint: null, hintArrow: null, hl: {}, badge: null, shake: null, promo: null,
+  lock: false, t0: 0, elapsed: 0, tick: null, rateAnim: null, statKey: '', prevFlip: false, wrongs: 0,
+};
+const pzSandbox = () => /claudeusercontent\.com$|\.frame\.localhost$/.test(location.hostname);
+
+/* sounds: synthesized here, nothing downloaded */
+const Snd = {
+  ctx: null,
+  play(kind) {
+    if (!PZ.sound) return;
+    try {
+      const C = this.ctx || (this.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (C.state === 'suspended') C.resume();
+      const t = C.currentTime;
+      const tone = (f, at, dur, type, vol) => { const o = C.createOscillator(), g = C.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t + at); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol || 0.16, t + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g).connect(C.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+      const knock = (at, f, vol, dur) => { dur = dur || 0.07; const buf = C.createBuffer(1, Math.ceil(C.sampleRate * dur), C.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 5); const s = C.createBufferSource(); s.buffer = buf; const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f || 1500; bp.Q.value = 1.4; const g = C.createGain(); g.gain.value = vol || 0.9; s.connect(bp).connect(g).connect(C.destination); s.start(t + at); };
+      if (kind === 'move') knock(0, 1500, 1);
+      else if (kind === 'capture') { knock(0, 800, 1.3); knock(0.03, 1900, 0.7); }
+      else if (kind === 'check') { knock(0, 1500, 1); tone(740, 0.02, 0.14, 'triangle', 0.05); }
+      else if (kind === 'ok') { tone(784, 0, 0.12); tone(1175, 0.07, 0.2); }
+      else if (kind === 'bad') { tone(233, 0, 0.17, 'square', 0.045); tone(175, 0.1, 0.24, 'square', 0.045); }
+      else if (kind === 'win') [659, 880, 1047, 1319].forEach((f, i) => tone(f, i * 0.085, 0.3, 'sine', 0.13));
+    } catch (e) {}
+  },
+};
+const moveSound = (P) => Snd.play(P.captured ? 'capture' : P.check ? 'check' : 'move');
+
+/* picking and loading */
+function pzGauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function pzDifficulty() {
+  const off = (PZ_MODES.find((m) => m[0] === PZ.mode) || PZ_MODES[0])[2];
+  const target = PZ.me.r + off + Math.max(-380, Math.min(380, pzGauss() * 200));   // spread so the difficulty varies puzzle to puzzle
+  return PZ_ANCHORS.reduce((b, a) => (Math.abs(a[1] - target) < Math.abs(b[1] - target) ? a : b))[0];
+}
+function plyFromUci(fen, uci) { return makePly(fen, uci.slice(0, 2), uci.slice(2, 4), uci[4] || 'q'); }
+function pzParse(j) {
+  const pz = j && j.puzzle, gm = (j && j.game) || {};
+  if (!pz || !Array.isArray(pz.solution) || !pz.solution.length) return null;
+  let fen, fen0 = null, last = null;
+  try {
+    const g = new ChessLib(); let prev = null, m = null;
+    for (const s of String(gm.pgn || '').trim().split(/\s+/).filter(Boolean)) { prev = g.fen(); m = g.move(s, {sloppy: true}); if (!m) throw new Error('pgn'); }
+    if (!m) throw new Error('pgn');
+    fen = g.fen(); fen0 = prev; last = m.from + m.to + (m.promotion || '');
+    if (pz.fen && pz.fen.split(' ')[0] !== fen.split(' ')[0]) throw new Error('fen');
+  } catch (e) {
+    if (!pz.fen) return null;
+    fen = pz.fen; fen0 = null; last = pz.lastMove || null;
+  }
+  const g = new ChessLib(fen); const sans = [];
+  for (const u of pz.solution) { const m = g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'}); if (!m) return null; sans.push(m.san); }
+  return {id: String(pz.id), rating: +pz.rating || 1500, plays: +pz.plays || 0, themes: pz.themes || [], fen, fen0, last, color: fen.split(' ')[1], sol: pz.solution.slice(), sans,
+    game: gm.id ? {id: gm.id, perf: gm.perf && gm.perf.name, players: gm.players || []} : null};
+}
+async function pzFetch() {
+  const seen = new Set(store.get('pzSeen', []));
+  let lastErr = null;
+  for (let tries = 0; tries < 3; tries++) {
+    let r;
+    try { r = await fetch('https://lichess.org/api/puzzle/next?difficulty=' + pzDifficulty()); }
+    catch (e) { throw new Error(pzSandbox() ? 'sandbox' : 'network'); }
+    if (r.status === 429) throw new Error('rate');
+    if (!r.ok) { lastErr = new Error('http'); continue; }
+    const p = pzParse(await r.json());
+    if (!p) { lastErr = new Error('bad'); continue; }
+    if (seen.has(p.id) && tries < 2) continue;
+    return p;
+  }
+  throw lastErr || new Error('http');
+}
+function pzPrefetch() { if (!PZ.next) { PZ.next = pzFetch(); PZ.next.catch(() => {}); } }
+async function pzNext() {
+  pzStopTimer(); const tok = ++PZ.token;
+  PZ.status = 'loading'; PZ.err = ''; PZ.cur = null; PZ.badge = null; PZ.hl = {}; PZ.hint = PZ.hintArrow = PZ.promo = null; PZ.vi = null; render();
+  let p;
+  try { const pr = PZ.next || pzFetch(); PZ.next = null; p = await pr; }
+  catch (e) { if (tok !== PZ.token) return; PZ.status = 'error'; PZ.err = e.message; render(); return; }
+  if (tok !== PZ.token || S.mode !== 'puzzle') { if (S.mode !== 'puzzle' && !PZ.next) PZ.next = Promise.resolve(p); return; }
+  const seen = store.get('pzSeen', []); seen.push(p.id); store.set('pzSeen', seen.slice(-400));
+  pzStart(p, false);
+}
+async function pzStart(p, retry) {
+  pzStopTimer(); const tok = ++PZ.token;
+  Object.assign(PZ, {cur: p, step: 0, failed: false, retry: !!retry, result: null, delta: retry ? PZ.delta : null, hint: null, hintArrow: null, badge: null, shake: null, promo: null,
+    hl: {}, vi: null, line: [], elapsed: 0, wrongs: 0, lock: true, status: 'intro', rateAnim: null});
+  S.flipped = p.color === 'b'; S.sel = null;
+  if (!p.lvl) p.lvl = pzLevel(p.rating);
+  if (p.fen0 && p.last) {
+    PZ.fen = p.fen0; render();
+    await sleep(retry ? 300 : 650); if (tok !== PZ.token) return;
+    const P = plyFromUci(p.fen0, p.last);
+    if (P) { PZ.line.push(P); S.anim = P; moveSound(P); PZ.hl = {[P.from]: 'var(--hl-last)', [P.to]: 'var(--hl-last)'}; }
+  } else if (p.last) PZ.hl = {[p.last.slice(0, 2)]: 'var(--hl-last)', [p.last.slice(2, 4)]: 'var(--hl-last)'};
+  PZ.fen = p.fen; PZ.status = 'play'; PZ.lock = false; render();
+  pzStartTimer();
+  if (!retry) pzPrefetch();
+}
+
+/* timer and rating */
+const pzUserMoves = (p) => Math.ceil(p.sol.length / 2);
+const pzTarget = (p) => Math.max(30, Math.min(150, 30 * pzUserMoves(p)));
+const pzTime = () => PZ.elapsed + (PZ.tick ? (performance.now() - PZ.t0) / 1000 : 0);
+const fmtT = (s) => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function pzStartTimer() { if (PZ.tick) return; PZ.t0 = performance.now(); PZ.tick = setInterval(() => { const el = $('pzClock'); if (el) el.textContent = fmtT(pzTime()); }, 250); }
+function pzStopTimer() { if (!PZ.tick) return; PZ.elapsed = pzTime(); clearInterval(PZ.tick); PZ.tick = null; const el = $('pzClock'); if (el) { el.textContent = fmtT(PZ.elapsed); el.classList.remove('on'); } }
+// Glicko-1 update against the puzzle (puzzle deviation taken as 80). A slow solve keeps part of the gain.
+function pzRate(win) {
+  const me = PZ.me, p = PZ.cur; const q = Math.LN10 / 400;
+  const g = 1 / Math.sqrt(1 + 3 * q * q * 80 * 80 / (Math.PI * Math.PI));
+  const E = 1 / (1 + Math.pow(10, -g * (me.r - p.rating) / 400));
+  const d2 = 1 / (q * q * g * g * E * (1 - E));
+  const den = 1 / (me.rd * me.rd) + 1 / d2;
+  let delta = q / den * g * ((win ? 1 : 0) - E);
+  if (win) { const t = pzTime(), T = pzTarget(p); if (t > T) delta *= Math.max(0.3, 1 - (t - T) / (2 * T)); }
+  delta = Math.round(delta);
+  const old = me.r; me.r = Math.max(100, Math.round(me.r + delta)); me.rd = Math.max(60, Math.sqrt(1 / den)); me.n++;
+  if (win) { me.streak++; me.bestStreak = Math.max(me.bestStreak || 0, me.streak); } else me.streak = 0;
+  me.hist = (me.hist || []).concat(me.r).slice(-40);
+  me.recent = [{id: p.id, rating: p.rating, d: me.r - old, ok: win}].concat(me.recent || []).slice(0, 12);
+  store.set('pz', me);
+  PZ.delta = me.r - old; PZ.result = win ? 'win' : 'loss'; PZ.rateAnim = {from: old, to: me.r};
+}
+function pzFail() { if (PZ.failed || PZ.retry) return; PZ.failed = true; pzRate(false); pzStopTimer(); }
+
+/* moves */
+function pzCanMove() { return S.mode === 'puzzle' && PZ.cur && ['play', 'wrong'].includes(PZ.status) && !PZ.lock && PZ.vi == null && !PZ.promo && PZ.fen.split(' ')[1] === PZ.cur.color; }
+function pzUserMove(from, to, promo) {
+  S.sel = null; if (!pzCanMove() && !(promo && PZ.promo)) { renderBoard(); return; }
+  const pc = new ChessLib(PZ.fen).get(from);
+  if (!promo && pc && pc.type === 'p' && (to[1] === '8' || to[1] === '1')) { PZ.promo = {from, to}; renderBoard(); return; }
+  PZ.promo = null;
+  const P = makePly(PZ.fen, from, to, promo || 'q'); if (!P) { renderBoard(); return; }
+  const p = PZ.cur; const exp = p.sol[PZ.step]; const tok = PZ.token;
+  if (P.uci === exp || P.mate) {
+    PZ.line.push(P); PZ.fen = P.fenAfter; PZ.step++; PZ.hint = PZ.hintArrow = null;
+    PZ.hl = {[P.from]: 'var(--hl-ok)', [P.to]: 'var(--hl-ok)'}; PZ.badge = {sq: P.to, kind: 'ok'}; S.anim = P; moveSound(P);
+    if (PZ.step >= p.sol.length || P.mate) { pzSolved(); return; }
+    PZ.status = 'good'; PZ.lock = true; render(); setTimeout(() => Snd.play('ok'), 90);
+    setTimeout(() => {
+      if (tok !== PZ.token) return;
+      const R = plyFromUci(PZ.fen, p.sol[PZ.step]); if (!R) return;
+      PZ.line.push(R); PZ.fen = R.fenAfter; PZ.step++; PZ.hl = {[R.from]: 'var(--hl-last)', [R.to]: 'var(--hl-last)'}; PZ.badge = null;
+      S.anim = R; moveSound(R); PZ.status = PZ.wrongs && !PZ.retry ? 'wrong' : 'play'; PZ.lock = false; render();
+    }, 520);
+    return;
+  }
+  // wrong: show it, then take it back
+  const before = PZ.fen; PZ.wrongs++; PZ.lock = true;
+  PZ.fen = P.fenAfter; PZ.hl = {[P.from]: 'var(--hl-bad)', [P.to]: 'var(--hl-bad)'}; PZ.badge = {sq: P.to, kind: 'bad'}; PZ.shake = P.to; S.anim = P; moveSound(P);
+  pzFail(); PZ.status = 'wrong'; render(); setTimeout(() => Snd.play('bad'), 100);
+  const b = $('board'); b.classList.remove('lose'); void b.offsetWidth; b.classList.add('lose');
+  setTimeout(() => {
+    if (tok !== PZ.token) return;
+    PZ.fen = before; PZ.badge = null; PZ.shake = null; const L = PZ.line[PZ.line.length - 1];
+    PZ.hl = L ? {[L.from]: 'var(--hl-last)', [L.to]: 'var(--hl-last)'} : {};
+    S.anim = {from: P.to, to: P.from}; PZ.lock = false; render();
+  }, 900);
+}
+function pzSolved() {
+  const was = PZ.failed || PZ.retry;
+  if (!was) { pzStopTimer(); pzRate(true); } else pzStopTimer();
+  PZ.status = 'solved'; PZ.lock = false; render();
+  setTimeout(() => Snd.play(was ? 'ok' : 'win'), 90);
+  const b = $('board'); b.classList.remove('win'); void b.offsetWidth; b.classList.add('win');
+  if (!was) pzBurst(PZ.badge && PZ.badge.sq);
+}
+function pzBurst(sq) {
+  const el = sq && document.querySelector(`#board [data-sq="${sq}"]`); if (!el) return;
+  const box = document.createElement('div'); box.className = 'burst';
+  const cols = ['#81b64c', '#f7c631', '#4da3ff', '#ffffff', '#ff8a5c', '#96bc4b'];
+  for (let i = 0; i < 16; i++) { const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 150; const s = document.createElement('i');
+    s.style.cssText = `--x:${Math.cos(a) * d}%;--y:${Math.sin(a) * d - 40}%;--r:${Math.round(Math.random() * 540 - 270)}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * 0.06}s`; box.appendChild(s); }
+  el.appendChild(box); setTimeout(() => box.remove(), 1100);
+}
+function pzHint() {
+  if (!PZ.cur || !['play', 'wrong'].includes(PZ.status) || PZ.lock) return;
+  const u = PZ.cur.sol[PZ.step];
+  if (!PZ.hint) { PZ.hint = u.slice(0, 2); pzFail(); }
+  else PZ.hintArrow = u;
+  render();
+}
+async function pzSolution() {
+  if (!PZ.cur || !['play', 'wrong'].includes(PZ.status)) return;
+  const p = PZ.cur, tok = PZ.token; pzFail(); pzStopTimer();
+  PZ.status = 'showing'; PZ.lock = true; PZ.hint = PZ.hintArrow = PZ.promo = null; render();
+  while (PZ.step < p.sol.length) {
+    await sleep(650); if (tok !== PZ.token) return;
+    const R = plyFromUci(PZ.fen, p.sol[PZ.step]); if (!R) break;
+    PZ.line.push(R); PZ.fen = R.fenAfter; PZ.step++;
+    const mine = R.color === p.color; PZ.hl = {[R.from]: mine ? 'var(--hl-ok)' : 'var(--hl-last)', [R.to]: mine ? 'var(--hl-ok)' : 'var(--hl-last)'};
+    PZ.badge = mine ? {sq: R.to, kind: 'ok'} : null; S.anim = R; moveSound(R); renderBoard();
+  }
+  PZ.status = 'shown'; PZ.lock = false; render();
+}
+// After a puzzle: step back and forth through its moves.
+function pzView(d) {
+  if (!PZ.cur || !['solved', 'shown'].includes(PZ.status)) return;
+  const n = PZ.line.length; let i = PZ.vi == null ? n : PZ.vi; const j = Math.max(0, Math.min(n, i + d)); if (j === i) return;
+  if (d > 0) { S.anim = PZ.line[j - 1]; moveSound(PZ.line[j - 1]); }
+  PZ.vi = j === n ? null : j; renderBoard(); renderPanel();
+}
+function pzViewFen() { const v = PZ.vi; if (v == null) return PZ.fen; if (v === 0) return PZ.cur.fen0 || PZ.cur.fen; return PZ.line[v - 1].fenAfter; }
+function pzAnalyze() {
+  const p = PZ.cur; if (!p) return;
+  const start = p.fen0 && p.last ? p.fen0 : p.fen; const g = new ChessLib(start); const sans = [];
+  if (p.fen0 && p.last) sans.push(g.move({from: p.last.slice(0, 2), to: p.last.slice(2, 4), promotion: p.last[4] || 'q'}).san);
+  for (const u of p.sol) { const m = g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q'}); if (!m) break; sans.push(m.san); }
+  const parts = start.split(' '); let n = +parts[5] || 1; let side = parts[1]; let txt = '';
+  sans.forEach((s, i) => { if (side === 'w') txt += n + '. ' + s + ' '; else { txt += (i === 0 ? n + '... ' : '') + s + ' '; n++; } side = side === 'w' ? 'b' : 'w'; });
+  const you = S.user || 'You';
+  const hdr = {Event: 'Lichess puzzle ' + p.id, Site: 'https://lichess.org/training/' + p.id, White: p.color === 'w' ? you : 'Puzzle', Black: p.color === 'b' ? you : 'Puzzle',
+    WhiteElo: String(p.color === 'w' ? PZ.me.r : p.rating), BlackElo: String(p.color === 'b' ? PZ.me.r : p.rating), SetUp: '1', FEN: start, Result: '*'};
+  const pgn = Object.entries(hdr).map(([k, v]) => `[${k} "${v}"]`).join('\n') + '\n\n' + txt.trim() + ' *';
+  openPgn(pgn, {noStore: true}).catch(() => {});
+}
+
+/* mode switching */
+function openPuzzles() {
+  if (S.mode === 'puzzle') return;
+  if (S.playing) togglePlay();
+  PZ.prevFlip = S.flipped; S.mode = 'puzzle'; store.set('mode', 'puzzle'); S.retry = null; S.explore = null; S.sel = null; Live.stop();
+  if (PZ.cur && PZ.status !== 'loading' && PZ.status !== 'error') { S.flipped = PZ.cur.color === 'b'; if (['play', 'wrong'].includes(PZ.status) && !PZ.failed) pzStartTimer(); render(); }
+  else pzNext();
+}
+function leavePuzzles() {
+  if (S.mode !== 'puzzle') return;
+  pzStopTimer(); S.mode = 'review'; store.set('mode', 'review'); S.flipped = PZ.prevFlip; S.sel = null; PZ.promo = null;
+  $('board').classList.remove('win', 'lose');
+}
+
+/* rendering */
+function pzLevel(pr) { const d = pr - PZ.me.r; return d < -150 ? ['Easy', 'easy'] : d < 150 ? ['Medium', 'med'] : d < 400 ? ['Hard', 'hard'] : ['Very hard', 'vhard']; }
+const pzProv = () => (PZ.me.rd > 110 ? '?' : '');
+function pzIcon(kind) { return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${kind === 'ok' ? 'var(--c-best)' : 'var(--c-blunder)'}"/>${kind === 'ok' ? GLYPH.good : GLYPH.miss}</svg>`; }
+function pzPlayers() {
+  const p = PZ.cur;
+  let top = `<div class="pzico">${PUZ}</div>`;
+  if (p) { const [lab, cls] = p.lvl || pzLevel(p.rating); top += `<div class="pname">Puzzle rating <b class="pzrt">${p.rating}</b> <span class="lvl ${cls}">${lab}</span></div><div class="pztarget">Target ${fmtT(pzTarget(p))}</div>`; }
+  else top += `<div class="pname">${PZ.status === 'error' ? 'Puzzles' : 'Loading puzzle…'}</div>`;
+  const color = p ? p.color : 'w'; const name = S.user || 'You';
+  const bot = `<div class="ava ${color}">${esc(name[0].toUpperCase())}</div><div class="pname">${esc(name)} <span class="pelo">(${PZ.me.r}${pzProv()})</span></div>` +
+    `<div class="clock ${color}${PZ.tick ? ' on' : ''}" id="pzClock">${fmtT(pzTime())}</div>`;
+  $('pTop').innerHTML = top; $('pBot').innerHTML = bot;
+}
+function pzSpark() {
+  const h = (PZ.me.hist || []).slice(-30); if (h.length < 2) return '';
+  const lo = Math.min(...h), hi = Math.max(...h), span = Math.max(20, hi - lo);
+  const pts = h.map((v, i) => `${(i / (h.length - 1) * 108 + 1).toFixed(1)},${(33 - (v - lo) / span * 30).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 110 36" aria-label="Rating trend"><polyline points="${pts}" fill="none" stroke="#81b64c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+const pzTheme = (t) => t.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()).replace(/ In (\d)/, ' in $1');
+function pzSolLine(p) {
+  const parts = p.fen.split(' '); let n = +parts[5] || 1; let side = parts[1]; let out = '';
+  p.sans.forEach((s, i) => { const mine = side === p.color; const txt = side === 'w' ? n + '. ' + s : (i === 0 ? n + '… ' : '') + s; out += `<span class="${mine ? 'my' : ''}">${esc(txt)}</span> `; if (side === 'b') n++; side = side === 'w' ? 'b' : 'w'; });
+  return out;
+}
+function pzStatusHtml() {
+  const p = PZ.cur; const side = p ? (p.color === 'w' ? 'White' : 'Black') : '';
+  let cls = '', ic = '', t1 = '', t2 = '';
+  switch (PZ.status) {
+    case 'loading': ic = '<div class="spin"></div>'; t1 = 'Loading puzzle…'; t2 = 'Picking one around your rating.'; break;
+    case 'error': cls = 'bad'; ic = pzIcon('bad'); t1 = 'Couldn’t load a puzzle';
+      t2 = {sandbox: 'This preview can’t reach Lichess, where the puzzles come from. Open the website version to play puzzles.', rate: 'Lichess is limiting requests right now. Wait a minute and try again.', network: 'Couldn’t reach Lichess. Check your connection and try again.'}[PZ.err] || 'Lichess sent back something unexpected. Try again.'; break;
+    case 'intro': ic = `<div class="sw ${p.color}"><div class="pc ${p.color}K"></div></div>`; t1 = `${side} to move`; t2 = 'Watch the last move…'; break;
+    case 'play': ic = `<div class="sw ${p.color}"><div class="pc ${p.color}K"></div></div>`; t1 = `${side} to move`; t2 = PZ.step ? 'Correct so far. Find the next move.' : (PZ.hint ? 'Hint: move the highlighted piece.' : 'Find the best move.'); break;
+    case 'good': cls = 'ok'; ic = pzIcon('ok'); t1 = 'Correct!'; t2 = 'Keep going…'; break;
+    case 'wrong': cls = 'bad'; ic = pzIcon('bad'); t1 = 'Incorrect'; t2 = PZ.lock ? 'That’s not the move.' : 'Try again, or see the solution.'; break;
+    case 'solved': cls = 'ok'; ic = pzIcon('ok'); t1 = PZ.failed ? 'Solved' : 'Solved!'; t2 = PZ.retry ? 'Retry, so your rating didn’t change.' : PZ.failed ? 'This one still counted as a miss.' : 'Nice work.'; break;
+    case 'showing': case 'shown': ic = `<div class="sw ${p.color}"><div class="pc ${p.color}K"></div></div>`; t1 = 'Solution'; t2 = PZ.status === 'showing' ? 'Playing out the answer…' : 'Here’s the full line.'; break;
+    default: t1 = 'Puzzles';
+  }
+  const key = PZ.status + '|' + (p ? p.id : '') + '|' + PZ.step;
+  const anim = key !== PZ.statKey; PZ.statKey = key;
+  return `<div class="pzstat ${cls}${anim ? ' anim' : ''}">${ic}<div><div class="t1">${t1}</div><div class="t2">${t2}</div></div></div>`;
+}
+function pzPanel() {
+  const head = $('phead'), body = $('pbody'), foot = $('pfoot'); body.classList.remove('rv');
+  head.innerHTML = (S.game ? `<button class="btn icon back" id="pzBack" aria-label="Back to the game review">${BACK}</button>` : '<span style="width:36px"></span>') +
+    `<span class="title">Puzzles</span><button class="btn icon back" id="pzSound" aria-pressed="${PZ.sound}" aria-label="${PZ.sound ? 'Mute' : 'Unmute'} sounds" title="Sounds">${SPEAKER(PZ.sound)}</button>`;
+  const p = PZ.cur; const me = PZ.me; const done = ['solved', 'shown'].includes(PZ.status);
+  let h = pzStatusHtml();
+  const d = PZ.delta; const showDelta = PZ.result && d != null && done || (PZ.failed && d != null);
+  h += `<div class="pzme"><div><div class="lab">Your puzzle rating</div><div class="big"><span id="pzR">${PZ.rateAnim ? PZ.rateAnim.from : me.r}</span>${pzProv()}${showDelta && !PZ.retry ? `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'dn' : 'z'}">${d > 0 ? '+' : ''}${d}</span>` : ''}</div>` +
+    `<div class="lab2">${me.n} rated · streak <b>${me.streak}</b>${me.bestStreak ? ` · best ${me.bestStreak}` : ''}</div></div>${pzSpark()}</div>`;
+  if (p) {
+    const [lab, cls] = p.lvl || pzLevel(p.rating);
+    h += `<dl class="pzinfo"><dt>Puzzle rating</dt><dd>${p.rating} <span class="lvl ${cls}">${lab}</span></dd><dt>Target time</dt><dd>${fmtT(pzTarget(p))}</dd><dt>Played</dt><dd>${p.plays.toLocaleString()} times on Lichess</dd>`;
+    if (done) {
+      h += `<dt>Themes</dt><dd><div class="tags">${p.themes.filter((t) => !['short', 'long', 'veryLong', 'oneMove'].includes(t)).map((t) => `<span>${esc(pzTheme(t))}</span>`).join('')}</div></dd>`;
+      h += `<dt>Solution</dt><dd class="sol">${pzSolLine(p)}</dd>`;
+      if (p.game) h += `<dt>From</dt><dd><a href="https://lichess.org/${encodeURIComponent(p.game.id)}" target="_blank" rel="noopener">a Lichess ${esc((p.game.perf || '').toLowerCase())} game</a></dd>`;
+    }
+    h += '</dl>';
+    if (done) h += `<p class="small muted">Use ← → to step through the moves.</p>`;
+  }
+  h += `<div class="pzsec"><h3>Difficulty</h3><div class="seg">${PZ_MODES.map(([k, l]) => `<button data-pzmode="${k}" aria-pressed="${PZ.mode === k}">${l}</button>`).join('')}</div><p class="small muted" style="margin:6px 2px 0">Puzzles are picked around your rating${PZ.mode !== 'standard' ? ' plus a bit' + (PZ.mode === 'extra' ? ' more' : '') : ''}, so each one varies.</p></div>`;
+  if ((me.recent || []).length) h += `<div class="pzsec"><h3>Recent</h3><div class="recent">${me.recent.map((x) => `<span class="${x.ok ? 'w' : 'l'}" title="Puzzle ${esc(x.id)}">${x.rating} <em class="${x.d >= 0 ? 'up' : 'dn'}">${x.d > 0 ? '+' : ''}${x.d}</em></span>`).join('')}</div></div>`;
+  body.innerHTML = h;
+  let f = '';
+  if (PZ.status === 'error') f = `<button class="btn primary cta" id="pzLoad">Try again</button>`;
+  else if (done) f = `<div class="pzfoot"><button class="btn" id="pzRetry">Retry</button><button class="btn" id="pzAnalyze">Analyze</button><button class="btn primary" id="pzNextBtn">Next puzzle</button></div>`;
+  else { const live = ['play', 'wrong'].includes(PZ.status) && !PZ.lock;
+    f = `<div class="pzfoot"><button class="btn" id="pzHint" ${live ? '' : 'disabled'} title="${PZ.failed || PZ.retry ? '' : 'Using a hint counts as a miss'}">${BULB}${PZ.hint ? 'Show move' : 'Hint'}</button><button class="btn" id="pzSol" ${live ? '' : 'disabled'}>Solution</button></div>`; }
+  foot.innerHTML = f;
+  if (PZ.rateAnim) {
+    const {from, to} = PZ.rateAnim; PZ.rateAnim = null; const t0 = performance.now(); const el = $('pzR');
+    const stepA = (now) => { const k = Math.min(1, (now - t0) / 700); const v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (el.isConnected) el.textContent = v; if (k < 1) requestAnimationFrame(stepA); };
+    requestAnimationFrame(stepA);
+  }
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.promo) { const pr = PZ.promo; if (pr) pzUserMove(pr.from, pr.to, t.dataset.promo); return; }
+  if (t.dataset.pzmode) { PZ.mode = t.dataset.pzmode; store.set('pzMode', PZ.mode); PZ.next = null; pzPrefetch(); renderPanel(); return; }
+  switch (t.id) {
+    case 'puzzlesBtn': if (S.mode === 'puzzle') { leavePuzzles(); render(); } else openPuzzles(); break;
+    case 'pzBack': leavePuzzles(); render(); break;
+    case 'pzSound': PZ.sound = !PZ.sound; store.set('sound', PZ.sound); renderPanel(); break;
+    case 'pzLoad': case 'pzNextBtn': pzNext(); break;
+    case 'pzRetry': pzStart(PZ.cur, true); break;
+    case 'pzAnalyze': pzAnalyze(); break;
+    case 'pzHint': pzHint(); break;
+    case 'pzSol': pzSolution(); break;
+  }
+});
 
 /* ---------- navigation & actions ---------- */
 function goTo(n) {
@@ -1920,7 +2339,7 @@ function retryMove(P) {
   else { r.ok = false; r.msg = P.san + ' isn’t it. Try again?'; }
   render();
 }
-function render() { renderBoard(); renderEval(); renderPlayers(); renderPanel(); renderAdv(); }
+function render() { const pz = S.mode === 'puzzle'; document.body.classList.toggle('pzmode', pz); $('puzzlesBtn').setAttribute('aria-pressed', String(pz)); renderBoard(); renderEval(); renderPlayers(); renderPanel(); renderAdv(); }
 let playTimer = null;
 function togglePlay() { if (S.playing) { S.playing = false; clearInterval(playTimer); renderPanel(); return; } if (S.explore) exitExplore(); S.playing = true; renderPanel(); playTimer = setInterval(() => { if (!S.game || S.cur >= S.game.plies.length) { S.playing = false; clearInterval(playTimer); renderPanel(); return; } goTo(S.cur + 1); }, 1100); }
 
@@ -1944,7 +2363,7 @@ document.addEventListener('click', (e) => {
     case 'rtExit': { const p = S.retry.ply; S.retry = null; S.cur = p + 1; render(); break; }
     case 'flipBtn': S.flipped = !S.flipped; render(); break;
     case 'importBtn': openImport(); break;
-    case 'gamesBtn': openGames(); break;
+    case 'gamesBtn': if (S.mode === 'puzzle') { leavePuzzles(); S.view = 'games'; render(); } openGames(); break;
     case 'advBtn': S.adv = !S.adv; store.set('adv', S.adv); renderAdv(); requestAnimationFrame(drawGraph); break;
     case 'gamesBack': S.view = 'summary'; render(); break;
     case 'moreGames': loadMoreGames(25); break;
@@ -1957,9 +2376,20 @@ document.addEventListener('keydown', (e) => {
   if (e.target.closest('input,textarea,select')) return;
   if (e.key === 'Escape') {
     document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on'));
-    if (S.retry) { const p = S.retry.ply; S.retry = null; S.cur = p + 1; render(); }
+    if (S.mode === 'puzzle') { if (PZ.promo) { PZ.promo = null; renderBoard(); } else if (S.sel) { S.sel = null; renderBoard(); } }
+    else if (S.retry) { const p = S.retry.ply; S.retry = null; S.cur = p + 1; render(); }
     else if (S.explore) exitExplore();
     else if (S.sel) { S.sel = null; renderBoard(); }
+    return;
+  }
+  if (S.mode === 'puzzle') {
+    if (document.querySelector('.modal.on')) return;
+    const k = e.key;
+    if (k === 'ArrowLeft') { pzView(-1); e.preventDefault(); }
+    else if (k === 'ArrowRight') { pzView(1); e.preventDefault(); }
+    else if ((k === 'Enter' || k === 'n' || k === 'N') && ['solved', 'shown'].includes(PZ.status)) { pzNext(); e.preventDefault(); }
+    else if (k === 'h' || k === 'H') pzHint();
+    else if (k === 'f' || k === 'F') { S.flipped = !S.flipped; renderBoard(); }
     return;
   }
   if (!S.classes || S.view === 'games' || document.querySelector('.modal.on')) return;
@@ -2054,12 +2484,14 @@ function updateChip() { $('engineChip').textContent = Engine.kind ? Engine.kind 
 /* ---------- start ---------- */
 applyTheme(); setUser(S.user);
 Engine.load().then(updateChip).catch(() => {});
+const startPz = store.get('mode', 'review') === 'puzzle';
 const last = store.get('last', null);
 const lastOk = last && last.pgn ? (() => { try { buildGame(parseGame(last.pgn)); return true; } catch (e) { return false; } })() : false;
 const live = !store.get('ccBlocked', false) && !/claudeusercontent\.com$|\.frame\.localhost$/.test(location.hostname);
 const startGames = () => { if (live || !lastOk) { S.view = 'games'; renderPanel(); if (S.user && live) loadGames(S.user); } };
 if (lastOk) { if (last.depth) S.depth = last.depth; openPgn(last.pgn, {ccAcc: last.ccAcc, ccUrl: last.ccUrl}).then(() => { updateChip(); startGames(); }); }
 else { openPgn(SAMPLE_PGN, {sample: true, analysis: SAMPLE_ANALYSIS}).then(() => { S.key = 'sample'; startGames(); }); }
+if (startPz) openPuzzles();
 }
 </script>
 </body>
