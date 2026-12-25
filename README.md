@@ -1,6 +1,6 @@
 # Chess Game Review
 
-Enter a chess.com username, pick a game, and get a full review: every move graded (brilliant, great, best, excellent, good, book, inaccuracy, mistake, miss, blunder), accuracy, estimated game rating, phase grades, an evaluation graph and bar, best-move arrows and a retry mode. Also: rated puzzles, an advanced panel that explains each grade, arrows and square highlights drawn with the right mouse button, 19 piece sets, board and background themes, and practice on your own mistakes.
+Enter a chess.com username, pick a game, and get a full review: every move graded (brilliant, great, best, excellent, good, book, inaccuracy, mistake, miss, blunder), accuracy, estimated game rating, phase grades, an evaluation graph and bar, best-move arrows and a retry mode. Also: rated puzzles, an advanced panel that explains each grade, arrows and square highlights drawn with the right mouse button, 19 piece sets, board and background themes, practice on your own mistakes, and an openings trainer (26 openings, 137 lines, spaced repetition).
 
 Everything runs in your browser. Games come from chess.com's public API, puzzles from Lichess; analysis uses Stockfish 19 compiled to WebAssembly.
 
