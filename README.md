@@ -9,6 +9,12 @@ Everything runs in your browser. Games come from chess.com's public API, puzzles
 - `maia-1100.bin` to `maia-1900.bin` are Leela networks trained on players of each level. They estimate how many players near your rating would find the better move.
 - Settings can switch back to Stockfish's own first choice.
 
+## Accuracy score
+chess.com keeps its formula private. The one here was fitted to the accuracy chess.com published for 174 real games (348 scores, players rated 150 to 1340, public API). In that data about 77% of scores land within 5 points and 96% within 10.
+
+## Puzzles from your own games
+Mistakes found by a review or by "Find my patterns" become puzzles, and come back after 1, 3, 7, 21 and 60 days once solved. A move that is as good as the answer is never marked wrong, because Stockfish checks it first.
+
 ## Credits
 - Engine: [Stockfish](https://stockfishchess.org) 19 (GPLv3), using the unmodified lite single-threaded build of [stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2 (source and build scripts there; licence in `stockfish-LICENSE.txt`). If it can't start, an older build of Stockfish is used.
 - Networks: [Elite Leela 128x10](https://github.com/CallOn84/LeelaNets) by CallOn84 and [Maia](https://github.com/CSSLab/maia-chess) by CSSLab, both GPLv3, converted to 8-bit weights for the browser. The small program that runs them (`nn.c`) and the converter (`conv.py`) were written for this site.
@@ -37,4 +43,4 @@ Everything runs in your browser. Games come from chess.com's public API, puzzles
   - Sets marked CC BY-NC-SA may only be used non-commercially.
 - Opening names: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
 
-Not affiliated with chess.com. Its own review uses its own engine settings and a private accuracy formula, so numbers differ a little.
+Not affiliated with chess.com. Its own review uses its own engine settings and a private accuracy formula, so numbers still differ a little.
